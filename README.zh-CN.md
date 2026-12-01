@@ -3,9 +3,10 @@
 <p align="center">适合中英文演讲的黑白幻灯片模板。</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&amp;logo=python&amp;logoColor=white" alt="安装器需要 Python 3.11 或更高版本">
-  <img src="https://img.shields.io/badge/TeX_Live-2026-008080?style=flat" alt="TeX Live 2026">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22A06B?style=flat" alt="MIT License"></a>
+  <a href="https://namishu.com"><img src="https://img.shields.io/badge/Namishu-Typesetting-000000?style=flat" alt="Namishu 排版项目"></a>
+  <a href="https://github.com/namishu/nbeamer/releases/latest"><img src="https://img.shields.io/github/v/release/namishu/nbeamer?label=Version&amp;color=E05D44&amp;style=flat" alt="最新正式版本"></a>
+  <a href="#安装"><img src="https://img.shields.io/badge/LaTeX-TeX_Live_2026-3776AB?style=flat" alt="LaTeX · TeX Live 2026"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22A06B?style=flat" alt="MIT 许可证"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>

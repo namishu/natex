@@ -3,8 +3,9 @@
 <p align="center">Black-and-white slides for talks in Chinese and English.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&amp;logo=python&amp;logoColor=white" alt="Installer: Python 3.11+">
-  <img src="https://img.shields.io/badge/TeX_Live-2026-008080?style=flat" alt="TeX Live 2026">
+  <a href="https://namishu.com"><img src="https://img.shields.io/badge/Namishu-Typesetting-000000?style=flat" alt="Namishu Typesetting"></a>
+  <a href="https://github.com/namishu/nbeamer/releases/latest"><img src="https://img.shields.io/github/v/release/namishu/nbeamer?label=Version&amp;color=E05D44&amp;style=flat" alt="Latest release"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/LaTeX-TeX_Live_2026-3776AB?style=flat" alt="LaTeX · TeX Live 2026"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22A06B?style=flat" alt="MIT License"></a>
 </p>
 
