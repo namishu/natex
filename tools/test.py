@@ -521,7 +521,7 @@ def test(work):
         assert abs(doc[0].rect.height - 297 * mm) < .1
         first, = doc[0].search_for("Alpha")
         second, = doc[0].search_for("Beta")
-        assert abs(first.x0 - 30 * mm) < .1
+        assert abs(first.x0 - 24 * mm) < .1
         assert abs(second.y0 - first.y0 - 6 * mm) < .1
         assert len(doc[0].get_drawings()) >= 86 and not doc[1].get_drawings()
     test_asset(work / "wide.png", 120, 30)

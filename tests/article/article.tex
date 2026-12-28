@@ -2,6 +2,8 @@
 \natexsetup{grid=true,boxes=true}
 \title{网格与文字}
 \begin{document}
+\ifdim\textwidth=27\natexgrid\else\errmessage{Unexpected text width}\fi
+\ifdim\textheight=41\natexgrid\else\errmessage{Unexpected text height}\fi
 \maketitle
 \section{Geometry}
 Alpha\\Beta
