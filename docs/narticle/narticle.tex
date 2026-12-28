@@ -1,7 +1,8 @@
 \documentclass{narticle}
 \natexsetup{grid=true,boxes=true}
 \title{用 narticle 写文章}
-\author{Namishu\thanks{手册源文件与示例见 \url{https://github.com/namishu/natex}。}\\纳米树研究室}
+\author{Namishu\thanks{手册源文件与示例见 \url{https://github.com/namishu/natex}。}}
+\institute{纳米树研究室}
 \date{2026 年 12 月 28 日}
 
 \begin{document}
@@ -25,7 +26,7 @@
 \end{verbatim}
 
 \subsection{标题、署名与摘要}
-标准 \texttt{article} 提供 \verb|\title|、\verb|\author| 和 \verb|\date|。在 \verb|\author| 中用 \verb|\\| 换行写单位，用 \verb|\and| 分隔多位作者。紧跟作者名的 \verb|\thanks{...}| 在首页正文区底部生成作者注。省略作者或日期就会隐藏对应的行。
+用 \verb|\title| 写标题，\verb|\author| 写作者，\verb|\institute| 写单位，\verb|\date| 写日期。除标题外各项均可省略。多位作者用 \verb|\and| 分隔，作者名后可用 \verb|\thanks{...}| 添加首页脚注。
 
 摘要放在标题下方，用 \verb|\begin{abstract}| 和 \verb|\end{abstract}| 包起来。默认使用中文名称，如“摘要”“图”和“表”。英文文章可在首行写 \verb|\documentclass[language=en]{narticle}|，目录和参考文献等标题也会切换为英文。显式指定中文用 \verb|language=zh|。
 
