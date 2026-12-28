@@ -23,7 +23,7 @@
   \endgroup
   \vspace{\natexgrid}}
 \renewenvironment{abstract}
-  {\small\noindent\textbf{\abstractname}\par\nobreak\noindent}
+  {\small\noindent\textbf{\abstractname}\par\nobreak\vspace{.5\natexgrid}\noindent}
   {\par\addvspace{\natexgrid}}
 \renewcommand{\section}{\@startsection{section}{1}{0pt}%
   {-1.5\natexgrid}{.5\natexgrid}{\normalfont\fontsize{16pt}{1.5\natexgrid}\selectfont\bfseries}}
