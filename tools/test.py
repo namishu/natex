@@ -531,6 +531,14 @@ def test(work):
         edges = [r.y0 / mm for r in lines if r.height < .5 and abs(r.width - 162 * mm) < 1]
         for row in (1, 3, 4, 45, 46, 48):
             assert any(abs(y - (1.5 + row * 6)) < .2 for y in edges), edges
+        # Measure the printed digits, ignoring the light grid and footer border.
+        for page in doc:
+            clip = pdf.Rect(100 * mm, 279 * mm, 110 * mm, 288 * mm)
+            pix = page.get_pixmap(matrix=pdf.Matrix(8, 8), colorspace=pdf.csGRAY, clip=clip)
+            rows = [i // pix.stride for i, value in enumerate(pix.samples) if value < 100]
+            assert rows
+            center = (pix.y + (rows[0] + rows[-1] + 1) / 2) / (8 * mm)
+            assert abs(center - 283.5) < .1, center
     test_asset(work / "wide.png", 120, 30)
     test_asset(work / "tall.png", 30, 120)
     check_truncation(work, env)

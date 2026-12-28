@@ -23,6 +23,8 @@
 \let\narticle@plain\ps@plain
 \renewcommand{\ps@plain}{%
   \narticle@plain
-  \def\@oddfoot{\hfil\footnotesize\thepage\hfil}%
+  % The footer baseline lies on the centerline of the two-cell footer.
+  \def\@oddfoot{\hfil\footnotesize
+    \raisebox{\dimexpr.5\depth-.5\height\relax}[0pt][0pt]{\thepage}\hfil}%
   \let\@evenfoot\@oddfoot}
 \pagestyle{plain}
