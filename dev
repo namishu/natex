@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Development commands for an nbeamer checkout."""
+"""Development commands for a natex checkout."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / "tools"
-DOCUMENTS = ("nbeamer", "nbeamer-code", "nbeamer-images", "design")
+DOCUMENTS = ("narticle", "nbeamer", "nbeamer-code", "nbeamer-images", "design")
 
 
 def check(pdf):

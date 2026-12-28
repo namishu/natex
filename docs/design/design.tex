@@ -1,6 +1,6 @@
 \documentclass{nbeamer}
 \usepackage{nbeamer-code}
-\nbsetup{grid=true, boxes=true}
+\natexsetup{grid=true, boxes=true}
 \title{nbeamer 设计说明}
 \subtitle{网格布局}
 \author{XIAN}
@@ -19,7 +19,7 @@
 
 \section{版面}
 \begin{frame}[fragile]{网格}
-  整张画布横向 32 格，纵向 18 格。每格都是正方形，边长等于页宽的 $1/32$。在文稿中，用 \incode{\nbgrid} 表示这个长度。
+  整张画布横向 32 格，纵向 18 格。每格都是正方形，边长等于页宽的 $1/32$。在文稿中，用 \incode{\natexgrid} 表示这个长度。
 
   {\centering
     \begin{tikzpicture}[x=.5cm,y=.5cm]
@@ -42,7 +42,7 @@
 \section{页面}
 \begin{frame}{封面}
   \begin{columns}
-    \begin{column}{13\nbgrid}
+    \begin{column}{13\natexgrid}
       \setlength{\lineskip}{0pt}% Align the tall picture with the column top.
       \begin{figure}
         \begin{tikzpicture}[
@@ -62,7 +62,7 @@
       \end{figure}
     \end{column}
     \hfill
-    \begin{column}{13\nbgrid}
+    \begin{column}{13\natexgrid}
       \justifying
       封面的左右边界各比普通页向内收 1 格，默认宽 26 格。
 
@@ -73,14 +73,14 @@
 
 \begin{frame}{导航页}
   \begin{columns}
-    \begin{column}{13\nbgrid}
+    \begin{column}{13\natexgrid}
       \justifying
       \textbf{目录}
 
       左侧放页名，右侧从上到下排列章节。每项占 2 格高，最多五项。本稿有三个分类，占前三个位置。
     \end{column}
     \hfill
-    \begin{column}{13\nbgrid}
+    \begin{column}{13\natexgrid}
       \justifying
       \textbf{章节页}
 
@@ -91,7 +91,7 @@
 
 \begin{frame}{正文页}
   \begin{columns}
-    \begin{column}{13\nbgrid}
+    \begin{column}{13\natexgrid}
       \setlength{\lineskip}{0pt}
       \begin{figure}
         \begin{tikzpicture}[
@@ -109,7 +109,7 @@
       \textbf{有标题页。}标题区位于上方，内容区从距页顶 4 格处开始，距页底留 2 格。
     \end{column}
     \hfill
-    \begin{column}{13\nbgrid}
+    \begin{column}{13\natexgrid}
       \setlength{\lineskip}{0pt}
       \begin{figure}
         \begin{tikzpicture}[
@@ -130,14 +130,14 @@
 \section{内容}
 \begin{frame}[fragile]{分栏}
   \begin{columns}
-    \begin{column}{13\nbgrid}
+    \begin{column}{13\natexgrid}
       \justifying
       左栏从普通文字开始。首行基线位于栏顶下方 $\tfrac34$ 格，汉字和字母沿这条线排列。
 
-      本页两栏各宽 \incode{13\nbgrid}，中间留 2 格。嵌套分栏时，每格仍是页宽的 $1/32$。
+      本页两栏各宽 \incode{13\natexgrid}，中间留 2 格。嵌套分栏时，每格仍是页宽的 $1/32$。
     \end{column}
     \hfill
-    \begin{column}{13\nbgrid}
+    \begin{column}{13\natexgrid}
       \begin{table}
         \begin{tabular*}{\linewidth}{l@{\extracolsep{\fill}}l}
           \toprule 栏首内容 & 对齐参照 \\
@@ -162,7 +162,7 @@
 
 \begin{frame}{环境}
   \begin{columns}
-    \begin{column}{14\nbgrid}
+    \begin{column}{14\natexgrid}
       \begin{block}{内容块}
         标题和首句同行。
 
@@ -171,7 +171,7 @@
       这里接回正文。列表、块或证明结束后，到下一段普通正文也留出同样的段距。
     \end{column}
     \hfill
-    \begin{column}{12\nbgrid}
+    \begin{column}{12\natexgrid}
       \begin{figure}
         \includegraphics[width=\linewidth]{../nbeamer/figures/mushroom-shelter.png}
         \caption{题注随栏宽换行。}

@@ -1,0 +1,9 @@
+\RequirePackage{pgfkeys}
+\newlength{\natex@gridunit}
+\newcommand*{\natexgrid}{\dimexpr\natex@gridunit\relax}
+\newif\ifnatex@defaultgrid
+\newif\ifnatex@defaultboxes
+\pgfkeys{/natex/.is family,
+  /natex/grid/.is if=natex@defaultgrid,
+  /natex/boxes/.is if=natex@defaultboxes}
+\newcommand*{\natexsetup}[1]{\pgfkeys{/natex/.cd,#1}}

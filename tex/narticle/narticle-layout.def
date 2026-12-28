@@ -1,0 +1,24 @@
+% A4 holds 35 x 49 cells, with 1.5 mm left at either end.
+\setlength{\natex@gridunit}{6mm}
+\geometry{width=25\natexgrid,height=39\natexgrid,centering,nohead,footskip=2\natexgrid}
+\raggedbottom
+\AddToHook{shipout/background}{%
+  \begingroup
+  \setlength{\unitlength}{\natexgrid}%
+  \linethickness{.2pt}%
+  \ifnatex@defaultgrid
+    \color{black!15}%
+    \multiput(0,-.25)(1,0){36}{\line(0,-1){49}}%
+    \multiput(0,-.25)(0,-1){50}{\line(1,0){35}}%
+  \fi
+  \ifnatex@defaultboxes
+    \color{black!50}\linethickness{.4pt}%
+    \put(5,-44.25){\framebox(25,39){}}%
+  \fi
+  \endgroup}
+\let\narticle@plain\ps@plain
+\renewcommand{\ps@plain}{%
+  \narticle@plain
+  \def\@oddfoot{\hfil\footnotesize\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\pagestyle{plain}

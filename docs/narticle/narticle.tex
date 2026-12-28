@@ -1,0 +1,79 @@
+\documentclass{narticle}
+\title{用 narticle 写文章}
+\author{Namishu}
+\renewcommand{\abstractname}{摘要}
+\begin{document}
+\maketitle
+\begin{abstract}
+这份手册本身就是一篇可以修改的文章。第一页介绍怎样开始写作，第二页用一个数学问题展示公式、图表和脚注的排版。
+\end{abstract}
+
+\section{第一篇文章}
+把下面的内容保存为 \texttt{main.tex}，在同一目录运行
+\verb|latexmk -xelatex main.tex|，打开生成的 \texttt{main.pdf}。
+
+\begin{verbatim}
+\documentclass{narticle}
+\title{正方形的面积}
+\begin{document}
+\maketitle
+\section{从边长开始}
+边长为 $a$ 的正方形，面积为 $a^2$。
+\end{document}
+\end{verbatim}
+
+\subsection{标题与正文}
+在导言区用 \verb|\author| 和 \verb|\date| 补充署名和日期。省略这两个字段，标题下方就只留一段间距。章节使用标准的 \verb|\section| 和 \verb|\subsection|，无需编号时加星号。
+
+正文空一行开始新段落。标题后的第一段顶格，后续段落缩进两个字宽。英文和数字使用 Latin Modern，中文优先使用霞鹜文楷。若想使用宋体，在文档首行写
+\verb|\documentclass[fontset=fandol]{narticle}|。
+
+\subsection{查看网格}
+A4 纸上横排 35 格，竖排 49 格，每格边长 6\,mm。正文宽 25 格，高 39 格。
+在导言区加入 \verb|\natexsetup{grid=true,boxes=true}| 可查看方格和版心。定稿时删除这行即可。插图宽度可以用格数表示，例如 \verb|width=15\natexgrid|。
+
+\clearpage
+\section{拼出一个更大的正方形}
+把一个边长为 $n$ 的正方形扩大到边长为 $n+1$，需要补上多少个单位方格？可以先在右侧添一列，再在上方添一行。最后别忘了右上角的那一格。\footnote{这里的 $n$ 是正整数，每个单位方格的边长为 1。}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{\natexgrid}
+\begin{picture}(5,5)
+  \put(0,0){\color{black!10}\rule{4\natexgrid}{4\natexgrid}}
+  \put(4,0){\color{black!35}\rule{\natexgrid}{4\natexgrid}}
+  \put(0,4){\color{black!35}\rule{4\natexgrid}{\natexgrid}}
+  \put(4,4){\rule{\natexgrid}{\natexgrid}}
+  \multiput(0,0)(1,0){6}{\line(0,1){5}}
+  \multiput(0,0)(0,1){6}{\line(1,0){5}}
+\end{picture}
+\renewcommand{\figurename}{图}
+\caption{从 $4\times4$ 到 $5\times5$，深灰色和黑色部分是新增的方格。}
+\end{figure}
+
+\subsection{两种计数方法}
+分别数出两条边和一个角，得到 $n+n+1$。用大正方形的面积减去小正方形的面积，也能得到同一个结果。
+\[
+  (n+1)^2-n^2=2n+1.
+\]
+每扩大一次，新增的方格数恰好是下一个奇数。
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+边长 $n$ & 1 & 2 & 3 & 4 & 5 \\
+面积 $n^2$ & 1 & 4 & 9 & 16 & 25 \\
+新增方格 & 3 & 5 & 7 & 9 & 11 \\
+\bottomrule
+\end{tabular}
+\renewcommand{\tablename}{表}
+\caption{从边长 $n$ 增加到 $n+1$ 时的变化}
+\end{table}
+
+\subsection{从差到和}
+反过来看，从一个方格开始，逐层添上奇数个方格，最后就拼成了一个正方形。这给出了前 $n$ 个正奇数之和的几何解释。
+\[
+  1+3+\cdots+(2n-1)=n^2.
+\]
+\end{document}

@@ -4,9 +4,9 @@
 % Both the field and its guide use the same top and bottom grid rows.
 \newcommand{\nbeamer@coverrow}[5]{%
   \ifnbeamer@boxes
-    \draw[nbeamer region] (0,#1) rectangle (\nbeamer@specialwidth,-#2\nbeamer@gridunit);
+    \draw[nbeamer region] (0,#1) rectangle (\nbeamer@specialwidth,-#2\natex@gridunit);
   \fi
-  \node[#3] at (#4,{-(#1+#2)*\nbeamer@gridunit/2}) {#5};}
+  \node[#3] at (#4,{-(#1+#2)*\natex@gridunit/2}) {#5};}
 \setbeamertemplate{title page}{%
   \nbeamer@beginspecialpage%
   \begin{tikzpicture}[remember picture,overlay]
@@ -32,10 +32,10 @@
     \begin{tikzpicture}[remember picture,overlay]
       \begin{scope}[nbeamer special page]
         \coordinate (entry) at (\nbeamer@toclistleft,{\nbeamer@pages@headingrow+(\the\nbeamer@tocentry-.5)*\nbeamer@pages@rowheight});
-        \node[anchor=center,inner sep=0pt,outer sep=0pt] at ([xshift=.5\nbeamer@gridunit]entry) {\usebeamertemplate{itemize item}};
+        \node[anchor=center,inner sep=0pt,outer sep=0pt] at ([xshift=.5\natex@gridunit]entry) {\usebeamertemplate{itemize item}};
         \node[anchor=west,inner sep=0pt,outer sep=0pt,font=\usebeamerfont{section in toc}]
-          at ([xshift=\nbeamer@gridunit]entry) {%
-            \linewidth=\dimexpr\nbeamer@specialwidth-\nbgrid*(\nbeamer@toclistleft+1)\relax
+          at ([xshift=\natex@gridunit]entry) {%
+            \linewidth=\dimexpr\nbeamer@specialwidth-\natexgrid*(\nbeamer@toclistleft+1)\relax
             \nbeamer@singleline{Contents entry}{#1}};
       \end{scope}
     \end{tikzpicture}}
@@ -71,7 +71,7 @@
       \fi
       \node[anchor=west,inner sep=0pt,outer sep=0pt,font=\usebeamerfont{frametitle}]
         at (0,{\nbeamer@pages@headingrow+\nbeamer@pages@rowheight/2}) {%
-            \linewidth=\nbeamer@tocheadingwidth\nbgrid\relax
+            \linewidth=\nbeamer@tocheadingwidth\natexgrid\relax
             \nbeamer@singleline{Contents heading}{\inserttitle}};
     \end{scope}
   \end{tikzpicture}%

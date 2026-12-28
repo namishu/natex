@@ -1,0 +1,33 @@
+\let\narticle@normal\normalsize
+\renewcommand{\normalsize}{\narticle@normal\fontsize{11pt}{\natexgrid}\selectfont}
+\normalsize
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{\natexgrid}
+\setlength{\intextsep}{\natexgrid}
+\setlength{\abovecaptionskip}{.5\natexgrid}
+\let\narticle@caption\@makecaption
+\long\def\@makecaption#1#2{{\footnotesize\narticle@caption{#1}{#2}}}
+\author{}
+\date{}
+\renewcommand{\@maketitle}{%
+  \begingroup
+  \raggedright
+  {\fontsize{22pt}{1.5\natexgrid}\selectfont\bfseries\@title\par}%
+  \small
+  \ifx\@author\@empty\else
+    \vspace{.5\natexgrid}%
+    \begin{tabular}[t]{@{}l@{}}\@author\end{tabular}\par
+  \fi
+  \ifx\@date\@empty\else\@date\par\fi
+  \endgroup
+  \vspace{\natexgrid}}
+\renewenvironment{abstract}
+  {\small\noindent\textbf{\abstractname}\par\nobreak\noindent}
+  {\par\addvspace{\natexgrid}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}%
+  {-1.5\natexgrid}{.5\natexgrid}{\normalfont\fontsize{16pt}{1.5\natexgrid}\selectfont\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}%
+  {-\natexgrid}{.5\natexgrid}{\normalfont\fontsize{13pt}{1.25\natexgrid}\selectfont\bfseries}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{0pt}%
+  {-\natexgrid}{.5\natexgrid}{\normalfont\normalsize\bfseries}}

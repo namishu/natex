@@ -132,8 +132,8 @@
     \fi}}
 % Upstream compatibility: frame setup, slide assembly, and invisible overlays.
 \newcommand{\nbeamer@resetdebug}{%
-  \let\ifnbeamer@grid\ifnbeamer@defaultgrid
-  \let\ifnbeamer@boxes\ifnbeamer@defaultboxes
+  \let\ifnbeamer@grid\ifnatex@defaultgrid
+  \let\ifnbeamer@boxes\ifnatex@defaultboxes
 }
 \pretocmd{\beamer@@@@frame}{\nbeamer@resetdebug}{}{\ClassError{nbeamer}{Unable to initialize frame debug settings}{Check the installed Beamer version.}}
 \patchcmd{\beamer@frameslide}{\vskip-\parskip\vbox{}}{\vbox{}\nbeamer@startbody}

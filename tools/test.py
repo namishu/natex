@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from zipfile import ZipFile
 
 import pymupdf as pdf
 from release import ROOT, build
@@ -499,12 +500,30 @@ def check_image_grids(work, env, check):
 def test(work):
     tree = work / "texmf"
     dist = work / "dist"
-    build(dist, "test/nbeamer")
+    build(dist, "test/natex")
     env = dict(os.environ, TEXMFHOME=str(tree), TEXINPUTS="")
-    cli = [sys.executable, str(dist / "nbeamer")]
+    cli = [sys.executable, str(dist / "natex")]
     options = ["--from-dir", str(dist), "--texmfhome", str(tree)]
+    legacy = tree / "tex/latex/nbeamer/nbeamer.cls"
+    legacy.parent.mkdir(parents=True)
+    legacy.write_text("% standalone")
+    assert "standalone" in run(cli + ["install", "--no-deps", "--no-fonts", *options], work, env, expected=1)
+    assert legacy.read_text() == "% standalone"
+    legacy.unlink()
     run(cli + ["install", "--no-deps", "--no-fonts", *options], work, env)
     assert Path(run(["kpsewhich", "nbeamer.cls"], work, env).strip()).is_relative_to(tree)
+    assert Path(run(["kpsewhich", "narticle.cls"], work, env).strip()).is_relative_to(tree)
+    compile_case(CASES / "article/article.tex", work, env)
+    with pdf.open(work / "article.pdf") as doc:
+        assert len(doc) == 2
+        mm = 72 / 25.4
+        assert abs(doc[0].rect.width - 210 * mm) < .1
+        assert abs(doc[0].rect.height - 297 * mm) < .1
+        first, = doc[0].search_for("Alpha")
+        second, = doc[0].search_for("Beta")
+        assert abs(first.x0 - 30 * mm) < .1
+        assert abs(second.y0 - first.y0 - 6 * mm) < .1
+        assert len(doc[0].get_drawings()) >= 86 and not doc[1].get_drawings()
     test_asset(work / "wide.png", 120, 30)
     test_asset(work / "tall.png", 30, 120)
     check_truncation(work, env)
@@ -565,24 +584,36 @@ def test(work):
             assert expected in span["font"], (expected, span)
 
     check_font("FandolHei")
-    installed = tree / "fonts/truetype/nbeamer"
+    installed = tree / "fonts/truetype/natex"
     installed.mkdir(parents=True)
     for path in paths:
         shutil.copy(path, installed)
     shutil.rmtree(local_fonts)
     stamps = {p.name: p.stat().st_mtime_ns for p in installed.iterdir()}
+    # An older CLI must pick up new classes from the downloaded release.
+    future = work / "future"
+    future.mkdir()
+    manifest = "doc/latex/natex/files.txt"
+    with ZipFile(dist / "natex") as old, ZipFile(future / "natex", "w") as new:
+        for name in old.namelist():
+            data = old.read(name)
+            new.writestr(name, data + b"nexample.cls\n" if name == manifest else data)
+        new.writestr("tex/latex/natex/nexample.cls", "% fixture")
+    run(cli + ["update", "--from-dir", str(future), "--texmfhome", str(tree)], work, env)
+    assert (tree / "tex/latex/natex/nexample.cls").exists()
     run(cli + ["update", *options], work, env)
+    assert not (tree / "tex/latex/natex/nexample.cls").exists()
     assert stamps == {p.name: p.stat().st_mtime_ns for p in installed.iterdir()}
     check_font("WenKai")
     # A corrupt update must fail before publishing any files.
-    package = tree / "tex/latex/nbeamer"
+    package = tree / "tex/latex/natex"
     # Distinguish the installed copy from the archive so an early overwrite is observable.
     cls = package / "nbeamer.cls"
     cls.write_bytes(cls.read_bytes() + b"\n% local test marker\n")
     before_update = {p.relative_to(tree): p.read_bytes() for p in tree.rglob("*") if p.is_file()}
     corrupt = work / "corrupt"
     corrupt.mkdir()
-    (corrupt / "nbeamer").write_bytes(b"incomplete installer")
+    (corrupt / "natex").write_bytes(b"incomplete installer")
     assert "zip file" in run(cli + ["update", "--from-dir", str(corrupt),
                                     "--texmfhome", str(tree)], work, env, expected=1)
     assert before_update == {p.relative_to(tree): p.read_bytes() for p in tree.rglob("*") if p.is_file()}
@@ -611,7 +642,7 @@ def test(work):
     run(remove, work, env)
     run(remove, work, env)
     assert list(package.iterdir()) == [extra]
-    assert not installed.exists() and not (tree / "doc/latex/nbeamer").exists()
+    assert not installed.exists() and not (tree / "doc/latex/natex").exists()
     assert extra.read_text() == "% user file"
 
 

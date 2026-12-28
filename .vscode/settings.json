@@ -1,7 +1,7 @@
 {
   "latex-workshop.latex.tools": [
     {
-      "name": "nbeamer-xelatex",
+      "name": "natex-xelatex",
       "command": "latexmk",
       "args": [
         "-r",
@@ -17,8 +17,8 @@
   ],
   "latex-workshop.latex.recipes": [
     {
-      "name": "nbeamer (XeLaTeX)",
-      "tools": ["nbeamer-xelatex"]
+      "name": "natex (XeLaTeX)",
+      "tools": ["natex-xelatex"]
     }
   ],
   "latex-workshop.latex.recipe.default": "first",

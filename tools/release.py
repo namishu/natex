@@ -13,18 +13,22 @@ def build(output, repo):
         temp.write(b"#!/usr/bin/env python3\n")
         installer = Path(temp.name)
     with ZipFile(installer, "a", ZIP_DEFLATED) as bundle:
-        main = (ROOT / "tools/nbeamer").read_text().replace('DEFAULT_REPO = ""', f'DEFAULT_REPO = {repo!r}')
+        sources = sorted(p for p in (ROOT / "tex").rglob("*") if p.suffix in {".cls", ".def", ".sty"})
+        names = tuple(p.name for p in sources)
+        if len(names) != len(set(names)):
+            raise ValueError("Duplicate TeX filenames in package")
+        main = (ROOT / "tools/natex").read_text().replace('DEFAULT_REPO = ""', f'DEFAULT_REPO = {repo!r}')
         bundle.writestr("__main__.py", main)
-        tex = ROOT / "tex"
-        for file in [tex / "nbeamer.cls", *sorted(tex.glob("nbeamer-*.sty")), *sorted(tex.glob("nbeamer-*.def"))]:
-            bundle.write(file, f"tex/latex/nbeamer/{file.name}")
-        bundle.write(ROOT / "font-sources.toml", "doc/latex/nbeamer/font-sources.toml")
-        bundle.write(ROOT / "fonts/OFL.txt", "doc/latex/nbeamer/OFL.txt")
-        bundle.write(ROOT / "texlive-requirements.txt", "doc/latex/nbeamer/texlive-requirements.txt")
-        bundle.write(ROOT / "LICENSE", "doc/latex/nbeamer/LICENSE")
-        bundle.write(ROOT / "README.md", "doc/latex/nbeamer/README.md")
+        bundle.writestr("doc/latex/natex/files.txt", "\n".join(names) + "\n")
+        for file in sources:
+            bundle.write(file, f"tex/latex/natex/{file.name}")
+        bundle.write(ROOT / "font-sources.toml", "doc/latex/natex/font-sources.toml")
+        bundle.write(ROOT / "fonts/OFL.txt", "doc/latex/natex/OFL.txt")
+        bundle.write(ROOT / "texlive-requirements.txt", "doc/latex/natex/texlive-requirements.txt")
+        bundle.write(ROOT / "LICENSE", "doc/latex/natex/LICENSE")
+        bundle.write(ROOT / "README.md", "doc/latex/natex/README.md")
     installer.chmod(0o755)
-    installer.replace(output / "nbeamer")
+    installer.replace(output / "natex")
 
 
 if __name__ == "__main__":
