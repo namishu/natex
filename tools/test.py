@@ -523,6 +523,9 @@ def test(work):
         second, = doc[0].search_for("Beta")
         assert abs(first.x0 - 24 * mm) < .1
         assert abs(second.y0 - first.y0 - 6 * mm) < .1
+        third, = doc[0].search_for("Delta")
+        assert abs(third.x0 - first.x0) < .1
+        assert abs(third.y0 - second.y0 - 9 * mm) < .1
         lines = [d["rect"] for d in doc[0].get_drawings()]
         assert len(lines) >= 86 and not doc[1].get_drawings()
         edges = [r.y0 / mm for r in lines if r.height < .5 and abs(r.width - 162 * mm) < 1]
