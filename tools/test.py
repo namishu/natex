@@ -523,7 +523,11 @@ def test(work):
         second, = doc[0].search_for("Beta")
         assert abs(first.x0 - 24 * mm) < .1
         assert abs(second.y0 - first.y0 - 6 * mm) < .1
-        assert len(doc[0].get_drawings()) >= 86 and not doc[1].get_drawings()
+        lines = [d["rect"] for d in doc[0].get_drawings()]
+        assert len(lines) >= 86 and not doc[1].get_drawings()
+        edges = [r.y0 / mm for r in lines if r.height < .5 and abs(r.width - 162 * mm) < 1]
+        for row in (1, 3, 4, 45, 46, 48):
+            assert any(abs(y - (1.5 + row * 6)) < .2 for y in edges), edges
     test_asset(work / "wide.png", 120, 30)
     test_asset(work / "tall.png", 30, 120)
     check_truncation(work, env)
