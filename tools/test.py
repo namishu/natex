@@ -506,7 +506,11 @@ def check_article_language(work, env):
     ]:
         source.write_text(r"\documentclass[fontset=fandol" + option + r"""]{narticle}
 \renewcommand{\indexname}{Custom}
+\title{Title}
+\author{Author\thanks{Author note}\\Institute}
+\date{2026-12-28}
 \begin{document}
+\maketitle
 \begin{abstract}Text\end{abstract}
 \section{Test}\label{sec:test}
 \begin{figure}[h]\caption{A}\label{fig:a}\end{figure}
@@ -521,6 +525,10 @@ def check_article_language(work, env):
             text = "".join("".join(page.get_text().split()) for page in doc)
             refs = "Figure1,Table1,Equation1,section1" if option == ",language=en" else "图1,表1,公式1,章节1"
             assert all(label in text for label in (*labels, "Custom", refs)), (option, text)
+            assert labels[1] + ".A" in text and labels[2] + ".B" in text
+            assert "Institute" in text and "2026-12-28" in text and "Authornote" in text
+            heading, = doc[0].search_for(labels[0])
+            assert abs(heading.x0 + heading.x1 - doc[0].rect.width) < 1
             assert len(doc[0].get_links()) >= 4
 
 

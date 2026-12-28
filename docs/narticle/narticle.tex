@@ -1,37 +1,36 @@
 \documentclass{narticle}
 \natexsetup{grid=true,boxes=true}
 \title{用 narticle 写文章}
-\author{Namishu}
+\author{Namishu\thanks{手册源文件与示例见 \url{https://github.com/namishu/natex}。}\\纳米树研究室}
+\date{2026 年 12 月 28 日}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-一篇短文可以从一个问题写起。把正方形的边长增加一个单位，面积会增加多少？这份手册用同一个例子演示如何组织段落、画图、制表和推导公式。手册的源文件可以直接编译，也可以复制其中的片段，放进自己的文章。
+把正方形的边长增加一个单位，面积会增加多少？这份手册用同一个例子演示如何组织段落、画图、制表和推导公式。
 \end{abstract}
 
 \section{写出第一篇文章}
-安装 natex 后，新建一个文件夹，把下面的内容以 UTF-8 编码保存为 \texttt{main.tex}。在这个文件夹中运行 \verb|latexmk -xelatex main.tex|，打开生成的 \texttt{main.pdf}。如果要边写边看，在命令中加上 \verb|-pvc|，保存源文件时就会自动重新编译。
+把下面的内容以 UTF-8 编码保存为 \texttt{main.tex}。在同一目录运行 \verb|latexmk -xelatex main.tex|，打开生成的 \texttt{main.pdf}。加上 \verb|-pvc| 后，每次保存都会自动编译。
 
 \begin{verbatim}
 \documentclass{narticle}
 \title{正方形的面积}
-\author{Namishu}
 \begin{document}
 \maketitle
 \section{从边长开始}
 边长为 $a$ 的正方形，面积为 $a^2$。
-如果把边长增加一个单位，面积会增加多少？
 \end{document}
 \end{verbatim}
 
 \subsection{标题、署名与摘要}
-从文件开头到 \verb|\begin{document}| 之前的部分叫作导言区。这里可以设置标题、作者和日期。正文中的 \verb|\maketitle| 把这三项居中排在同一页上。省略 \verb|\author| 或 \verb|\date|，对应的行就会消失。需要记录成文日期时，可以写 \verb|\date{2026 年 12 月 28 日}|。
+标准 \texttt{article} 提供 \verb|\title|、\verb|\author| 和 \verb|\date|。在 \verb|\author| 中用 \verb|\\| 换行写单位，用 \verb|\and| 分隔多位作者。紧跟作者名的 \verb|\thanks{...}| 在首页正文区底部生成作者注。省略作者或日期就会隐藏对应的行。
 
 摘要放在标题下方，用 \verb|\begin{abstract}| 和 \verb|\end{abstract}| 包起来。默认使用中文名称，如“摘要”“图”和“表”。英文文章可在首行写 \verb|\documentclass[language=en]{narticle}|，目录和参考文献等标题也会切换为英文。显式指定中文用 \verb|language=zh|。
 
 \subsection{章节与段落}
-用 \verb|\section|、\verb|\subsection| 和 \verb|\subsubsection| 划分层次。短文通常只需前两级。若引言无需编号，可以写 \verb|\section*{引言}|。长文可以在摘要后插入 \verb|\tableofcontents|，让读者从目录跳转到相应章节。
+用 \verb|\section|、\verb|\subsection| 和 \verb|\subsubsection| 划分层次。无编号的引言可写成 \verb|\section*{引言}|。长文可在摘要后用 \verb|\tableofcontents| 插入目录。
 
 在源文件里空一行就能另起一段。各段首行顶格，段与段之间多留半格（3\,mm）。同一段在源文件中可以分行写，排版时由 \LaTeX{} 自动换行。
 
@@ -89,12 +88,12 @@
 
 \begin{table}[htbp]
 \centering
-\caption{正方形边长从 $n$ 增加到 $n+1$ 时的面积变化}\label{tab:areas}
-\medskip
-\begin{tabular*}{21\natexgrid}{@{\extracolsep{\fill}}rrrr@{}}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\begin{tabular}{|rrrr|}
 \toprule
 原边长 $n$ & 原面积 $n^2$ & 新面积 $(n+1)^2$ & 新增方格数 \\
-\midrule
+\midrule[0.6pt]
 1 &  1 &  4 &  3 \\
 2 &  4 &  9 &  5 \\
 3 &  9 & 16 &  7 \\
@@ -102,24 +101,27 @@
 5 & 25 & 36 & 11 \\
 6 & 36 & 49 & 13 \\
 \bottomrule
-\end{tabular*}
+\end{tabular}
+\caption{正方形边长从 $n$ 增加到 $n+1$ 时的面积变化}\label{tab:areas}
 \end{table}
 
 \subsection{对齐数字}
-表格的外层 \texttt{table} 管理位置、标题和编号，内层 \texttt{tabular} 负责排列单元格。下面保留两行数据，方便直接复制。列格式中的 \verb|l|、\verb|c|、\verb|r| 分别表示左对齐、居中和右对齐。数值右对齐后，很容易看出个位和十位的变化。
+图题和表题都写在下方。在 \verb|\end{tabular}| 后依次写 \verb|\caption| 和 \verb|\label|，再结束 \texttt{table} 环境。列格式中的 \verb|l|、\verb|c|、\verb|r| 分别表示左对齐、居中和右对齐。数值右对齐后，很容易看出个位和十位的变化。
 
 \begin{verbatim}
-\begin{tabular}{@{}rrr@{}}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\begin{tabular}{|rrr|}
   \toprule
   边长 & 面积 & 新增方格数 \\
-  \midrule
+  \midrule[0.6pt]
   4 & 16 &  9 \\
   5 & 25 & 11 \\
   \bottomrule
 \end{tabular}
 \end{verbatim}
 
-同一行内用 \verb|&| 分隔单元格，用 \verb|\\| 结束一行。\verb|@{}| 去掉表格两端的空白。文档类已经加载 \texttt{booktabs}，可以直接用上例中的三条横线区分表头和数据。\autoref{tab:areas} 用了带星号的 \texttt{tabular*}，把多余的宽度均匀分给列间空隙。
+列格式两端的竖线画出左右边框，文字与边框之间保留默认的 \verb|\tabcolsep|。把横线上下的额外间距设为零，竖线就能接上横线。\verb|\midrule| 在表头下画一条横线。
 
 \subsection{从数据提出猜想}
 把第 4 行与\autoref{fig:square} 对照，$25-16=9$ 正好对应图中的 9 个新增方格。再看相邻两行，原边长每增加 1，新增方格数就增加 2。照这个规律，边长从 7 增加到 8 时，应该增加 15 格。怎样说明这一规律对任意正整数都成立？

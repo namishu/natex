@@ -4,12 +4,14 @@
 \RequirePackage[skip=.5\natex@gridunit,indent=0pt]{parskip}
 \setlength{\textfloatsep}{\natexgrid}
 \setlength{\intextsep}{\natexgrid}
-\setlength{\abovecaptionskip}{.5\natexgrid}
-\let\narticle@caption\@makecaption
-\long\def\@makecaption#1#2{{\footnotesize\narticle@caption{#1}{#2}}}
+\RequirePackage{caption}
+\captionsetup{font=footnotesize,labelsep=period,position=bottom,skip=.5\natexgrid,hypcap=false}
 \author{}
 \date{}
+% Keep article's symbol markers, but use the same layout as body notes.
+\let\narticle@makefntext\@makefntext
 \renewcommand{\@maketitle}{%
+  \let\@makefntext\narticle@makefntext
   \begingroup
   \setlength{\parskip}{0pt}\centering
   {\fontsize{22pt}{1.5\natexgrid}\selectfont\bfseries\@title\par}%
@@ -22,7 +24,9 @@
   \endgroup
   \vspace{\natexgrid}}
 \renewenvironment{abstract}
-  {\setlength{\parskip}{0pt}\small\noindent\textbf{\abstractname}\par\nobreak\vspace{.5\natexgrid}\noindent}
+  {\setlength{\parskip}{0pt}\small
+   {\centering\bfseries\abstractname\par}%
+   \nobreak\vspace{.5\natexgrid}\noindent}
   {\par\addvspace{\natexgrid}}
 \renewcommand{\section}{\@startsection{section}{1}{0pt}%
   {-1.5\natexgrid}{.5\natexgrid}{\normalfont\fontsize{16pt}{1.5\natexgrid}\selectfont\bfseries}}
