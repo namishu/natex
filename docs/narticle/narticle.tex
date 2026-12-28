@@ -95,15 +95,10 @@
 原边长 $n$ & 原面积 $n^2$ & 新面积 $(n+1)^2$ & 新增方格数 \\
 \midrule
 1 &  1 &  4 &  3 \\
-\midrule
 2 &  4 &  9 &  5 \\
-\midrule
 3 &  9 & 16 &  7 \\
-\midrule
 4 & 16 & 25 &  9 \\
-\midrule
 5 & 25 & 36 & 11 \\
-\midrule
 6 & 36 & 49 & 13 \\
 \bottomrule
 \end{tabular}
@@ -121,13 +116,12 @@
   边长 & 面积 & 新增方格数 \\
   \midrule
   4 & 16 &  9 \\
-  \midrule
   5 & 25 & 11 \\
   \bottomrule
 \end{tabular}
 \end{verbatim}
 
-列格式两端的竖线画出左右边框，文字与边框之间保留默认的 \verb|\tabcolsep|。把横线上下的额外间距设为零，竖线就能接上横线。在相邻两行之间写 \verb|\midrule|，线宽沿用 \texttt{booktabs} 的默认值。
+列格式两端的竖线画出左右边框，文字与边框之间保留默认的 \verb|\tabcolsep|。把横线上下的额外间距设为零，竖线就能接上横线。在表头下方写 \verb|\midrule|，线宽沿用 \texttt{booktabs} 的默认值。
 
 \subsection{从数据提出猜想}
 把第 4 行与\autoref{fig:square} 对照，$25-16=9$ 正好对应图中的 9 个新增方格。再看相邻两行，原边长每增加 1，新增方格数就增加 2。照这个规律，边长从 7 增加到 8 时，应该增加 15 格。怎样说明这一规律对任意正整数都成立？
