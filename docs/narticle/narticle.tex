@@ -38,7 +38,7 @@
 \section{用图说明问题}\label{sec:picture}
 先看一个具体的例子。一个边长为 4 的正方形有 16 个单位方格。把右边界向右移一格，再把上边界向上移一格，得到一个边长为 5 的正方形。两条边各延长一个单位，为什么面积增加了 9 个单位？
 
-图~\ref{fig:square} 把这个过程拆成三步。中间的长方形有 5 列、4 行。最后添上去的那一行横跨了全部 5 列，右上角的黑格也在其中。只计算沿原来两条边添加的灰格，就会漏掉这个角。
+\autoref{fig:square} 把这个过程拆成三步。中间的长方形有 5 列、4 行。最后添上去的那一行横跨了全部 5 列，右上角的黑格也在其中。只计算沿原来两条边添加的灰格，就会漏掉这个角。
 
 \begin{figure}[htbp]
 \centering
@@ -80,12 +80,12 @@
 这里的 \verb|18\natexgrid| 等于 108\,mm，恰好是版心宽度的三分之二。只指定宽度，图片会按原比例缩放。如果希望图片随所在区域一起变宽或变窄，可改写为 \verb|width=.67\linewidth|。
 
 \subsection{让图和文字彼此对应}
-在正文中先说明读者应该看哪里，再用 \verb|图~\ref{fig:growth}| 引用图片。把 \verb|\label| 放在 \verb|\caption| 后面，这样记录的才是刚刚生成的图号。波浪号把“图”和编号连在一起，避免换行时把它们拆开。
+用 \verb|\autoref{fig:growth}| 引用图片，命令会自动加上“图”和编号，并生成链接。英文模式下会显示 Figure 和编号。把 \verb|\label| 放在 \verb|\caption| 后面，这样记录的才是刚刚生成的图号。
 
 图片和表格都可以浮动。\verb|[htbp]| 允许它们出现在当前位置、页顶、页底或单独的浮动页。用图号代替“下图”，图片换页后也容易找到。
 
 \section{用表格比较数据}\label{sec:table}
-把图~\ref{fig:square} 的做法应用到不同大小的正方形上。每次都把边长增加一个单位，分别记录原面积、新面积和两者之差。表~\ref{tab:areas} 每一行对应一次扩展，沿最后一列向下读，就能看出新增方格数的规律。
+把\autoref{fig:square} 的做法应用到不同大小的正方形上。每次都把边长增加一个单位，分别记录原面积、新面积和两者之差。\autoref{tab:areas} 每一行对应一次扩展，沿最后一列向下读，就能看出新增方格数的规律。
 
 \begin{table}[htbp]
 \centering
@@ -119,10 +119,10 @@
 \end{tabular}
 \end{verbatim}
 
-同一行内用 \verb|&| 分隔单元格，用 \verb|\\| 结束一行。\verb|@{}| 去掉表格两端的空白。文档类已经加载 \texttt{booktabs}，可以直接用上例中的三条横线区分表头和数据。表~\ref{tab:areas} 用了带星号的 \texttt{tabular*}，把多余的宽度均匀分给列间空隙。
+同一行内用 \verb|&| 分隔单元格，用 \verb|\\| 结束一行。\verb|@{}| 去掉表格两端的空白。文档类已经加载 \texttt{booktabs}，可以直接用上例中的三条横线区分表头和数据。\autoref{tab:areas} 用了带星号的 \texttt{tabular*}，把多余的宽度均匀分给列间空隙。
 
 \subsection{从数据提出猜想}
-把第 4 行与图~\ref{fig:square} 对照，$25-16=9$ 正好对应图中的 9 个新增方格。再看相邻两行，原边长每增加 1，新增方格数就增加 2。照这个规律，边长从 7 增加到 8 时，应该增加 15 格。怎样说明这一规律对任意正整数都成立？
+把第 4 行与\autoref{fig:square} 对照，$25-16=9$ 正好对应图中的 9 个新增方格。再看相邻两行，原边长每增加 1，新增方格数就增加 2。照这个规律，边长从 7 增加到 8 时，应该增加 15 格。怎样说明这一规律对任意正整数都成立？
 
 \section{用公式给出证明}
 \subsection{行内公式与独立公式}
@@ -141,7 +141,7 @@
 \end{equation}
 \end{verbatim}
 
-在正文中写 \verb|式~\eqref{eq:ring}|，就会得到式~\eqref{eq:ring}。与普通的 \verb|\ref| 相比，\verb|\eqref| 会自动给编号加上圆括号。
+写 \verb|\autoref{eq:ring}| 得到\autoref{eq:ring}。如果希望编号带圆括号，可以写 \verb|式~\eqref{eq:ring}|，得到式~\eqref{eq:ring}。
 
 \subsection{多行推导}
 把式~\eqref{eq:ring} 中的 $n$ 换成 $k-1$，得到 $k^2-(k-1)^2=2k-1$。现在从一个方格开始，把每一层的方格数加起来。\footnote{第一层可以看成从边长为零的正方形开始，新增的面积为 $1^2-0^2=1$。}
@@ -186,12 +186,10 @@
 \subsection{脚注与交叉引用}
 在需要注释的词句后写 \verb|\footnote{补充说明}|。脚注排在正文区底部，页码独占页脚。若删掉脚注后读者就无法理解推导，应当把这段话放回正文。
 
-章节也可以引用。在节标题后写 \verb|\label{sec:picture}|，再用
-\verb|第~\ref{sec:picture} 节| 引用它。如果想告诉读者插图在哪一页，用
-\verb|\pageref{fig:square}| 就能取得页码。例如，第~\ref{sec:picture} 节的方格图在第~\pageref{fig:square} 页，第~\ref{sec:table} 节的面积表在第~\pageref{tab:areas} 页。
+在节标题后写 \verb|\label{sec:picture}|，用 \verb|\autoref{sec:picture}| 得到\autoref{sec:picture}。如果只想取编号，可以写 \verb|第~\ref{sec:picture} 节|，得到第~\ref{sec:picture} 节。用 \verb|\pageref{fig:square}| 取图片所在的页码。例如，\autoref{fig:square} 在第~\pageref{fig:square} 页。
 
 \subsection{核对引用与分页}
-定稿前先删除导言区的 \verb|\natexsetup| 设置，重新编译。检查图~\ref{fig:square}、表~\ref{tab:areas} 和式~\eqref{eq:ring} 的编号能否跳转到对应位置。如果看到问号，先检查标签拼写是否一致、同一标签是否重复使用，再运行 \verb|latexmk -xelatex main.tex| 更新引用。
+定稿前先删除导言区的 \verb|\natexsetup| 设置，重新编译。检查\autoref{fig:square}、\autoref{tab:areas} 和式~\eqref{eq:ring} 的编号能否跳转到对应位置。如果看到问号，先检查标签拼写是否一致、同一标签是否重复使用，再运行 \verb|latexmk -xelatex main.tex| 更新引用。
 
 通读 PDF，检查跨页段落和页底的小标题。表格太宽时，可缩短表头或把单位移到题注里。图片离首次引用太远时，可把图片环境移到介绍它的段落附近。
 \end{document}

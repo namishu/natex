@@ -508,15 +508,20 @@ def check_article_language(work, env):
 \renewcommand{\indexname}{Custom}
 \begin{document}
 \begin{abstract}Text\end{abstract}
-\begin{figure}[h]\caption{A}\end{figure}
-\begin{table}[h]\caption{B}\end{table}
+\section{Test}\label{sec:test}
+\begin{figure}[h]\caption{A}\label{fig:a}\end{figure}
+\begin{table}[h]\caption{B}\label{tab:b}\end{table}
+\begin{equation}a=b\label{eq:c}\end{equation}
+\autoref{fig:a}, \autoref{tab:b}, \autoref{eq:c}, \autoref{sec:test}\par
 \contentsname\quad\refname\quad\indexname
 \end{document}
 """)
-        compile_case(source, work, env, passes=1)
+        compile_case(source, work, env)
         with pdf.open(source.with_suffix(".pdf")) as doc:
             text = "".join("".join(page.get_text().split()) for page in doc)
-            assert all(label in text for label in (*labels, "Custom")), (option, text)
+            refs = "Figure1,Table1,Equation1,section1" if option == ",language=en" else "图1,表1,公式1,章节1"
+            assert all(label in text for label in (*labels, "Custom", refs)), (option, text)
+            assert len(doc[0].get_links()) >= 4
 
 
 def check_footnotes(work, env):

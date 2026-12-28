@@ -47,4 +47,20 @@
 \input{narticle-layout.def}
 \input{narticle-style.def}
 \RequirePackage[hidelinks]{hyperref}
+\ifnarticle@chinese
+  \renewcommand{\figureautorefname}{\figurename}
+  \renewcommand{\tableautorefname}{\tablename}
+  \renewcommand{\equationautorefname}{公式}
+  \renewcommand{\sectionautorefname}{章节}
+  \renewcommand{\subsectionautorefname}{小节}
+  \renewcommand{\subsubsectionautorefname}{小节}
+  \renewcommand{\appendixautorefname}{\appendixname}
+  \renewcommand{\footnoteautorefname}{脚注}
+  \renewcommand{\itemautorefname}{条目}
+  \renewcommand{\partautorefname}{部分}
+  \renewcommand{\paragraphautorefname}{段落}
+  \renewcommand{\subparagraphautorefname}{段落}
+  \renewcommand{\theoremautorefname}{定理}
+  \renewcommand{\pageautorefname}{页}
+\fi
 \endinput
