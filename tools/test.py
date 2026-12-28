@@ -507,7 +507,7 @@ def check_article_language(work, env):
         source.write_text(r"\documentclass[fontset=fandol" + option + r"""]{narticle}
 \renewcommand{\indexname}{Custom}
 \title{Title}
-\author{Author\thanks{Author note} \and Coauthor}
+\author{Author\thanks{Author note} \and Coauthor\\Collaborator}
 \institute{Institute}
 \date{2026-12-28}
 \begin{document}
@@ -531,8 +531,16 @@ explains why the sum of the first few odd numbers is a square.
             assert all(label in text for label in (*labels, "Custom", refs)), (option, text)
             assert labels[1] + ".A" in text and labels[2] + ".B" in text
             assert "Coauthor" in text and "Authornote" in text
+            # Without explicit emphasis commands, all article text stays black.
+            assert all(span["color"] == 0 for page in doc for block in page.get_text("dict")["blocks"]
+                       for line in block.get("lines", []) for span in line["spans"])
             fields = [doc[0].search_for(value)[0] for value in ("Institute", "2026-12-28")]
-            assert fields[0].y1 < fields[1].y0
+            origins = {span["text"]: span["origin"][1] for block in doc[0].get_text("dict")["blocks"]
+                       for line in block.get("lines", []) for span in line["spans"]}
+            for upper, lower, mm in (("Title", "Coauthor", 12), ("Coauthor", "Collaborator", 6),
+                                     ("Collaborator", "Institute", 6),
+                                     ("Institute", "2026-12-28", 6)):
+                assert abs(origins[lower] - origins[upper] - mm * 72 / 25.4) < .1
             assert all(abs(box.x0 + box.x1 - doc[0].rect.width) < 1 for box in fields)
             heading, = doc[0].search_for(labels[0])
             assert abs(heading.x0 + heading.x1 - doc[0].rect.width) < 1

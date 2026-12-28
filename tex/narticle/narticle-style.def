@@ -17,20 +17,24 @@
   \begingroup
   \setlength{\parskip}{0pt}\centering
   {\fontsize{22pt}{1.5\natexgrid}\selectfont\bfseries\@title\par}%
+  % Leave one extra row before the first supplied metadata line.
+  \def\narticle@lead{\vspace{\natexgrid}\let\narticle@lead\relax}%
   \ifx\@author\@empty\else
-    \vspace{.5\natexgrid}%
+    \narticle@lead
     \begin{tabular}[t]{c}\@author\end{tabular}\par
+    % Resume baseline spacing from the last row of the top-aligned author block.
+    \prevdepth=\dp\strutbox
   \fi
-  \small
+  \fontsize{10pt}{\natexgrid}\selectfont
   \ifx\narticle@institute\@empty\else
-    {\color{black!65}\narticle@institute\par}%
+    \narticle@lead{\narticle@institute\par}%
   \fi
-  \ifx\@date\@empty\else{\color{black!50}\@date\par}\fi
+  \ifx\@date\@empty\else\narticle@lead{\@date\par}\fi
   \endgroup
   \vspace{\natexgrid}}
 \renewenvironment{abstract}
   {\setlength{\parskip}{0pt}\small
-   {\centering\bfseries\abstractname\par}%
+   {\centering\setlength{\baselineskip}{\natexgrid}\bfseries\abstractname\par}%
    \nobreak\vspace{.5\natexgrid}%
    % Fixed side margins justify full lines. Only the final line has stretch.
    \setlength{\parfillskip}{0pt plus 1fil}%
