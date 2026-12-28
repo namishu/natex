@@ -1,0 +1,9 @@
+\newcommand{\natex@installedfonts}{%
+  \IfFontExistsTF{LXGWWenKai-Light.ttf}
+    {\IfFontExistsTF{LXGWWenKai-Medium.ttf}{\natex@wenkai{}}{\natex@fontset@fandol}}
+    {\natex@fontset@fandol}}
+\newcommand{\natex@fontset@auto}{%
+  \IfFileExists{fonts/LXGWWenKai-Light.ttf}
+    {\IfFileExists{fonts/LXGWWenKai-Medium.ttf}
+      {\natex@wenkai{Path=fonts/,}}{\natex@installedfonts}}
+    {\natex@installedfonts}}

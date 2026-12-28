@@ -1,0 +1,22 @@
+\documentclass[fontset=fandol]{nbeamer}
+\newcommand{\sample}[1]{\begin{frame}{Heights}#1\par Next\end{frame}}
+\newcommand{\mini}[1]{\begin{minipage}[t][#1][t]{12\natexgrid}First\\Last\end{minipage}}
+\newcommand{\naturalmini}{\begin{minipage}[t]{12\natexgrid}First\\Last\end{minipage}}
+\newcommand{\row}[2]{\begin{columns}[#1]
+  \begin{column}{13\natexgrid}#2\end{column}
+  \begin{column}{13\natexgrid}Side\end{column}
+\end{columns}}
+\newcommand{\picturecontent}[1]{\begin{figure}\rule{3\natexgrid}{#1}\caption{Caption}\end{figure}}
+\begin{document}
+\sample{\mini{4\natexgrid}}
+\sample{\mini{5.5\natexgrid}}
+\sample{\row{height=4\natexgrid}{First\\Last}}
+\sample{\row{height=5.5\natexgrid}{First\\Last}}
+\sample{\row{T}{\picturecontent{2.4\natexgrid}}}
+\sample{\row{T}{\picturecontent{3.15\natexgrid}}}
+\sample{\row{c}{First\\Middle\\Last}}
+\sample{\row{b}{First\\Middle\\Last}}
+\sample{\naturalmini{} Beside}
+\sample{\leavevmode\naturalmini{} Beside}
+\sample{Before \naturalmini{} Beside}
+\end{document}

@@ -1,0 +1,19 @@
+\documentclass[fontset=fandol]{narticle}
+\natexsetup{grid=true,boxes=true}
+\title{网格与文字}
+\begin{document}
+\ifdim\textwidth=27\natexgrid\else\errmessage{Unexpected text width}\fi
+\ifdim\textheight=41\natexgrid\else\errmessage{Unexpected text height}\fi
+\maketitle
+\section{Geometry}
+Alpha\\Beta
+
+Delta
+\[
+  (a+b)^2=a^2+2ab+b^2
+\]
+\clearpage
+\natexsetup{grid=false,boxes=false}
+\noindent Gamma
+\nemph{Emphasis} \nmute{Muted} \alert{Warning}
+\end{document}

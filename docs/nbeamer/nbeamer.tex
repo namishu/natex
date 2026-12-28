@@ -67,8 +67,8 @@
     LaTeX   & \incode{\textbf{关键词}}       & \textbf{关键词} \\
             & \incode{\emph{关键条件}}        & \emph{关键条件} \\
     Beamer  & \incode{\alert{仅限首次提交}}   & \alert{仅限首次提交} \\
-    nbeamer & \incode{\nbemph{主要结论}}      & \nbemph{主要结论} \\
-            & \incode{\nbmute{数据来源}}      & \nbmute{数据来源} \\
+    natex   & \incode{\nemph{主要结论}}      & \nemph{主要结论} \\
+            & \incode{\nmute{数据来源}}      & \nmute{数据来源} \\
     \bottomrule
   \end{tabular*}
 \end{table}
@@ -78,7 +78,7 @@
 
 \begin{frame}[fragile]{列表}
 \begin{columns}
-\begin{column}{13\nbgrid}
+\begin{column}{13\natexgrid}
 \begin{itemize}
   \item 无序条目
   \begin{itemize}
@@ -94,7 +94,7 @@
 \end{itemize}
 \end{ncode}
 \end{column}
-\begin{column}{13\nbgrid}
+\begin{column}{13\natexgrid}
 \begin{enumerate}
   \item 第一项
   \item 第二项
@@ -145,7 +145,7 @@ $a^2+b^2=c^2$
 
 \begin{frame}[fragile]{图片}
 \begin{columns}
-\begin{column}{11\nbgrid}
+\begin{column}{11\natexgrid}
 \begin{figure}
   \includegraphics
     [width=\linewidth]
@@ -154,7 +154,7 @@ $a^2+b^2=c^2$
 \end{figure}
 \end{column}
 \hfill
-\begin{column}{15\nbgrid}
+\begin{column}{15\natexgrid}
 \begin{ncode}
 \begin{figure}
   \includegraphics
@@ -169,7 +169,7 @@ $a^2+b^2=c^2$
 
 \begin{frame}[fragile]{表格}
 \begin{columns}
-\begin{column}{8\nbgrid}
+\begin{column}{8\natexgrid}
 \begin{table}
   \begin{tabular*}{\linewidth}
     {l@{\extracolsep{\fill}}c}
@@ -183,7 +183,7 @@ $a^2+b^2=c^2$
 \end{table}
 \end{column}
 \hfill
-\begin{column}{15\nbgrid}
+\begin{column}{15\natexgrid}
 \begin{ncode}
 \begin{table}
   \begin{tabular*}{\linewidth}
@@ -205,7 +205,7 @@ $a^2+b^2=c^2$
 
 \begin{frame}[fragile,nbeamer={grid=true,boxes=true}]{排版辅助线}
 \begin{ncode}
-\nbsetup{grid=true,boxes=true}
+\natexsetup{grid=true,boxes=true}
 \end{ncode}
 在导言区写入这条命令，即可为整份文稿开启排版辅助线。
 \incode{grid} 显示网格，方便数出栏宽和留白各占几格；
@@ -218,15 +218,15 @@ $a^2+b^2=c^2$
 \end{frame}
 
 \begin{frame}[fragile]{网格间距}
-\incode{\nbgrid} 表示一格的长度，等于幻灯片宽度的 $1/32$。
+\incode{\natexgrid} 表示一格的长度，等于幻灯片宽度的 $1/32$。
 
 整页宽 32 格。默认左右页边距各占 2 格，中间的内容区宽 28 格。
 
 \begin{itemize}
-  \item \incode{\vspace{\nbgrid}} 放在两段之间，额外留出一格竖直间距。
-  \item \incode{\hspace{2\nbgrid}} 放在同一行的文字之间，留出两格水平间距。
-  \item \incode{\\[2\nbgrid]} 在段内换行，并在正常行距上额外留出两格。
-  \item \incode{\nbgrid} 也可以指定栏宽，例如 \incode{\begin{column}{13\nbgrid}}。
+  \item \incode{\vspace{\natexgrid}} 放在两段之间，额外留出一格竖直间距。
+  \item \incode{\hspace{2\natexgrid}} 放在同一行的文字之间，留出两格水平间距。
+  \item \incode{\\[2\natexgrid]} 在段内换行，并在正常行距上额外留出两格。
+  \item \incode{\natexgrid} 也可以指定栏宽，例如 \incode{\begin{column}{13\natexgrid}}。
 \end{itemize}
 \end{frame}
 

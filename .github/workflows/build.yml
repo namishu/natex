@@ -12,27 +12,30 @@ jobs:
         run: |
           apt-get update -qq
           apt-get install -y python3-venv
-          python3 -m venv /tmp/nbeamer-env
-          /tmp/nbeamer-env/bin/pip install PyMuPDF==1.28.2
-          echo /tmp/nbeamer-env/bin >> "$GITHUB_PATH"
+          python3 -m venv /tmp/natex-env
+          /tmp/natex-env/bin/pip install PyMuPDF==1.28.2
+          echo /tmp/natex-env/bin >> "$GITHUB_PATH"
       - name: Build assets and install with fonts
         run: |
           ./dev package --repo "$GITHUB_REPOSITORY"
-          python .build/dist/nbeamer install
-      - name: Run regressions and build documentation
-        run: |
-          ./dev test
-          ./dev docs
+          python .build/dist/natex install
+      - name: Test the release candidate
+        run: ./dev test --package .build/dist/natex
+      - name: Build and check documentation
+        run: ./dev docs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: layout-diagnostics
-          path: .build/tests
+          path: |
+            .build/tests
+            .build/docs
+            !.build/tests/**/*.ttf
           include-hidden-files: true
       - uses: actions/upload-artifact@v4
         with:
           name: package
-          path: .build/dist/nbeamer
+          path: .build/dist/natex
           include-hidden-files: true
   release:
     needs: test
@@ -47,9 +50,9 @@ jobs:
           path: .build/dist
       - run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" .build/dist/nbeamer --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" .build/dist/natex --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" .build/dist/nbeamer --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+            gh release create "$TAG" .build/dist/natex --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
           fi
         env:
           TAG: ${{ github.ref_name }}

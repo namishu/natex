@@ -1,0 +1,69 @@
+\NeedsTeXFormat{LaTeX2e}[2025-06-01]
+\ProvidesClass{narticle}[2026/12/28 Grid-based bilingual articles]
+\input{natex-options.def}
+\newif\ifnarticle@chinese
+\DeclareOption{language=zh}{\narticle@chinesetrue}
+\DeclareOption{language=en}{\narticle@chinesefalse}
+\ExecuteOptions{language=zh}
+\DeclareOption*{\ClassError{narticle}{Unsupported class option '\CurrentOption'}{Use language=zh or language=en and fontset=auto, fandol, or custom.}}
+\ProcessOptions*\relax
+\LoadClass[a4paper,11pt]{article}
+% English uses the standard article names. Authors can override individual names.
+\ifnarticle@chinese
+  \renewcommand{\abstractname}{摘要}
+  \renewcommand{\figurename}{图}
+  \renewcommand{\tablename}{表}
+  \renewcommand{\contentsname}{目录}
+  \renewcommand{\listfigurename}{插图目录}
+  \renewcommand{\listtablename}{表格目录}
+  \renewcommand{\refname}{参考文献}
+  \renewcommand{\appendixname}{附录}
+  \renewcommand{\indexname}{索引}
+\fi
+\RequirePackage{iftex}
+\RequireXeTeX
+\RequirePackage{lmodern}
+\RequirePackage{xeCJK}
+\RequirePackage{amsmath}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{geometry}
+\RequirePackage{xcolor}
+\input{natex-grid.def}
+\input{natex-fonts.def}
+\newcommand{\natex@wenkai}[1]{%
+  \setCJKmainfont{LXGWWenKai-Light.ttf}[#1BoldFont=LXGWWenKai-Medium.ttf,AutoFakeSlant=.18]%
+  \xeCJKsetup{AutoFallBack=true}%
+  \setCJKfallbackfamilyfont{\CJKrmdefault}[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}
+\newcommand{\natex@fontset@fandol}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]}
+\newcommand{\natex@fontset@custom}{}
+\def\narticle@custom{custom}
+\ifx\natex@fontset\narticle@custom\else
+  \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+  \setCJKmonofont{FandolFang-Regular.otf}
+\fi
+\csname natex@fontset@\natex@fontset\endcsname
+\input{narticle-layout.def}
+\input{narticle-style.def}
+\RequirePackage[hidelinks]{hyperref}
+\input{natex-colors.def}
+\DeclareRobustCommand{\alert}[1]{\textcolor{natexAlert}{\bfseries #1}}
+\pdfstringdefDisableCommands{\let\alert\@firstofone}
+\ifnarticle@chinese
+  \renewcommand{\figureautorefname}{\figurename}
+  \renewcommand{\tableautorefname}{\tablename}
+  \renewcommand{\equationautorefname}{公式}
+  \renewcommand{\sectionautorefname}{章节}
+  \renewcommand{\subsectionautorefname}{小节}
+  \renewcommand{\subsubsectionautorefname}{小节}
+  \renewcommand{\appendixautorefname}{\appendixname}
+  \renewcommand{\footnoteautorefname}{脚注}
+  \renewcommand{\itemautorefname}{条目}
+  \renewcommand{\partautorefname}{部分}
+  \renewcommand{\paragraphautorefname}{段落}
+  \renewcommand{\subparagraphautorefname}{段落}
+  \renewcommand{\theoremautorefname}{定理}
+  \renewcommand{\pageautorefname}{页}
+\fi
+\endinput

@@ -1,0 +1,71 @@
+\let\narticle@normal\normalsize
+\renewcommand{\normalsize}{%
+  \narticle@normal\fontsize{11pt}{\natexgrid}\selectfont
+  % Keep TeX's short-line selection and allow modest page-break adjustments.
+  \abovedisplayskip=.5\natex@gridunit plus .125\natex@gridunit minus .25\natex@gridunit
+  \belowdisplayskip=\abovedisplayskip
+  \abovedisplayshortskip=0pt plus .125\natex@gridunit
+  \belowdisplayshortskip=.375\natex@gridunit plus .125\natex@gridunit minus .125\natex@gridunit}
+\normalsize
+\RequirePackage[skip=.5\natex@gridunit,indent=0pt]{parskip}
+\setlength{\tabcolsep}{.375\natexgrid}
+\setlength{\floatsep}{\natexgrid}
+\setlength{\textfloatsep}{\natexgrid}
+\setlength{\intextsep}{\natexgrid}
+\RequirePackage{caption}
+\DeclareCaptionFont{narticle}{\fontsize{9pt}{.75\natexgrid}\selectfont}
+\captionsetup{font=narticle,labelsep=period,position=bottom,skip=.5\natexgrid,hypcap=false}
+
+% The list used by verbatim already adds parskip above and below the block.
+\newcommand{\narticle@codespacing}{%
+  \setlength{\parskip}{.5\natexgrid}%
+  \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}
+\AddToHook{env/verbatim/begin}{\narticle@codespacing}
+\AddToHook{env/verbatim*/begin}{\narticle@codespacing}
+
+% Preserve article's em-based part/section spacing and dotted-line indents.
+\AddToHook{cmd/l@subsection/before}{%
+  \ifnum\c@tocdepth>1\relax\addvspace{.25\natexgrid}\fi}
+
+\newcommand{\institute}[1]{\gdef\narticle@institute{#1}}
+\author{}
+\institute{}
+\date{}
+% Keep article's symbol markers, but use the same layout as body notes.
+\let\narticle@makefntext\@makefntext
+\renewcommand{\@maketitle}{%
+  \let\@makefntext\narticle@makefntext
+  \begingroup
+  \setlength{\parskip}{0pt}\centering
+  {\fontsize{22pt}{1.5\natexgrid}\selectfont\bfseries\@title\par}%
+  % Leave one extra row before the first supplied metadata line.
+  \def\narticle@lead{\vspace{\natexgrid}\let\narticle@lead\relax}%
+  \ifx\@author\@empty\else
+    \narticle@lead
+    \begin{tabular}[t]{c}\@author\end{tabular}\par
+    % Resume baseline spacing from the last row of the top-aligned author block.
+    \prevdepth=\dp\strutbox
+  \fi
+  \fontsize{10pt}{\natexgrid}\selectfont
+  \ifx\narticle@institute\@empty\else
+    \narticle@lead{\narticle@institute\par}%
+  \fi
+  \ifx\@date\@empty\else\narticle@lead{\@date\par}\fi
+  \endgroup
+  \vspace{\natexgrid}}
+\renewenvironment{abstract}
+  {\setlength{\parskip}{0pt}\fontsize{10pt}{.75\natexgrid}\selectfont
+   {\centering\setlength{\baselineskip}{\natexgrid}\bfseries\abstractname\par}%
+   \nobreak\vspace{.5\natexgrid}%
+   % Fixed side margins justify full lines. Only the final line has stretch.
+   \setlength{\parfillskip}{0pt plus 1fil}%
+   \setlength{\leftskip}{2\natexgrid}%
+   \setlength{\rightskip}{2\natexgrid}%
+   \noindent\ignorespaces}
+  {\par\addvspace{\natexgrid}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}%
+  {-1.5\natexgrid}{.5\natexgrid}{\normalfont\fontsize{16pt}{1.5\natexgrid}\selectfont\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}%
+  {-\natexgrid}{.5\natexgrid}{\normalfont\fontsize{13pt}{1.25\natexgrid}\selectfont\bfseries}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{0pt}%
+  {-\natexgrid}{.5\natexgrid}{\normalfont\normalsize\bfseries}}

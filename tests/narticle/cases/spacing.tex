@@ -1,0 +1,30 @@
+\documentclass[language=en,fontset=fandol]{narticle}
+% An asymmetric body makes fixed guide coordinates visible.
+\geometry{left=3\natexgrid,width=26\natexgrid,top=5\natexgrid,height=39\natexgrid}
+\natexsetup{boxes=true}
+\begin{document}
+\tableofcontents
+\section{Overview}
+\subsection{Alpha}
+\subsection{Beta}
+Before
+\begin{verbatim}
+CodeOne
+CodeTwo
+\end{verbatim}
+After
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{ll}
+CellA & CellB
+\end{tabular}
+\caption{CaptionStart\\CaptionEnd}
+\end{table}
+\ifdim\floatsep=\natexgrid\else\errmessage{Unexpected float gap}\fi
+\ifdim\tabcolsep=.375\natexgrid\else\errmessage{Unexpected cell padding}\fi
+\ifdim\abovedisplayskip=.5\natexgrid\else\errmessage{Unexpected display gap}\fi
+\ifdim\belowdisplayskip=.5\natexgrid\else\errmessage{Unexpected display gap}\fi
+\ifdim\abovedisplayshortskip=0pt\else\errmessage{Unexpected short display gap}\fi
+\ifdim\belowdisplayshortskip=.375\natexgrid\else\errmessage{Unexpected short display gap}\fi
+\end{document}

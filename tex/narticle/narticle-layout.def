@@ -1,0 +1,87 @@
+% Center the whole cells on A4. The remaining paper is split equally.
+\setlength{\natex@gridunit}{6mm}
+\ExplSyntaxOn
+\cs_new_eq:NN \narticle@bp \dim_to_decimal_in_bp:n
+\cs_new:Npn \narticle@cells #1
+  { \int_div_truncate:nn { \dim_to_decimal_in_sp:n {#1} }
+                          { \dim_to_decimal_in_sp:n {\natex@gridunit} } }
+\edef\narticle@cols{\narticle@cells\paperwidth}
+\edef\narticle@rows{\narticle@cells\paperheight}
+\ExplSyntaxOff
+\newlength{\narticle@margin}
+\setlength{\narticle@margin}{4\natexgrid}
+\geometry{width=\dimexpr\narticle@cols\natexgrid-2\narticle@margin\relax,
+  height=\dimexpr\narticle@rows\natexgrid-2\narticle@margin\relax,
+  centering,headheight=2\natexgrid,headsep=\natexgrid,footskip=2\natexgrid}
+\raggedbottom
+\AddToHook{shipout/background}{%
+  \begingroup
+  % Page coordinates in bp, measured from the upper left. Keep diagnostics
+  % independent of the current grid size and of whether guides are visible.
+  \special{pdf:put @thispage << /NArticleLayout [
+    \narticle@bp{1in+\hoffset+\oddsidemargin} \narticle@bp{\textwidth}
+    \narticle@bp{1in+\voffset+\topmargin} \narticle@bp{\headheight}
+    \narticle@bp{\headsep} \narticle@bp{\textheight} \narticle@bp{\footskip}] >>}%
+  \special{pdf:code /NArticleGuides BMC}%
+  \setlength{\unitlength}{\natexgrid}%
+  \ifnatex@defaultgrid
+    \color{black!15}\linethickness{.2pt}%
+    \edef\narticle@x{\the\dimexpr(\paperwidth-\narticle@cols\unitlength)/2\relax}%
+    \edef\narticle@y{\the\dimexpr(\narticle@rows\unitlength-\paperheight)/2\relax}%
+    \put(\narticle@x,\narticle@y){%
+      \multiput(0,0)(1,0){\numexpr\narticle@cols+1\relax}{\line(0,-1){\narticle@rows}}%
+      \multiput(0,0)(0,-1){\numexpr\narticle@rows+1\relax}{\line(1,0){\narticle@cols}}}%
+  \fi
+  \ifnatex@defaultboxes
+    \color{black!50}\linethickness{.4pt}%
+    % Draw relative to the actual upper left corner of the text area.
+    \put(1in+\hoffset+\oddsidemargin,-1in-\voffset-\topmargin-\headheight-\headsep){%
+      \put(0,\headsep){\framebox(\textwidth,\headheight){}}%
+      \put(0,-\textheight){\framebox(\textwidth,\textheight){}}%
+      \put(0,-\textheight-\footskip-.5\headheight){\framebox(\textwidth,\headheight){}}}%
+  \fi
+  \special{pdf:code EMC /NArticleGuidesEnd MP}%
+  \endgroup}
+% Store tokens without expansion so page numbers and marks resolve at shipout.
+\pgfkeys{/natex/.cd,
+  lhead/.store in=\narticle@lhead, chead/.store in=\narticle@chead,
+  rhead/.store in=\narticle@rhead, lfoot/.store in=\narticle@lfoot,
+  cfoot/.store in=\narticle@cfoot, rfoot/.store in=\narticle@rfoot}
+\natexsetup{lhead={},chead={},rhead={},lfoot={},cfoot={\thepage},rfoot={}}
+
+% The header baseline is at the bottom edge, the footer baseline at mid-height.
+\newcommand{\narticle@runningline}[4]{%
+  \normalfont\footnotesize
+  \raisebox{\dimexpr#1+.5\depth-.5\height\relax}[0pt][0pt]{%
+    \hbox to \textwidth{\rlap{#2}\hfil{#3}\hfil\llap{#4}}}}
+\let\narticle@plain\ps@plain
+\renewcommand{\ps@plain}{%
+  \narticle@plain
+  % Count shipped pages so restarting page numbering does not hide another header.
+  \def\@oddhead{\ifnum\ReadonlyShipoutCounter>0\relax
+    \narticle@runningline{.5\headheight}%
+    {\narticle@lhead}{\narticle@chead}{\narticle@rhead}\fi}%
+  \def\@oddfoot{\narticle@runningline{0pt}%
+    {\narticle@lfoot}{\narticle@cfoot}{\narticle@rfoot}}%
+  \let\@evenhead\@oddhead
+  \let\@evenfoot\@oddfoot}
+\pagestyle{plain}
+
+% Keep notes inside the text area, below any bottom floats.
+\AssignSocketPlug{build/column/outputbox}{space-floats-footnotes}
+% A 3/4-cell line has a 30% strut depth. Reserve another 1/4 cell
+% above each note, so consecutive single-line notes are one cell apart.
+\setlength{\footnotesep}{.775\natexgrid}
+\setlength{\skip\footins}{1.25\natexgrid}
+\renewcommand{\footnoterule}{%
+  % The first note already includes a quarter cell of space.
+  \kern-.25\natexgrid
+  \hrule width 6\natexgrid height .4pt
+  \kern\dimexpr.25\natexgrid-.4pt\relax}
+\renewcommand{\@makefntext}[1]{%
+  \fontsize{9pt}{.75\natexgrid}\selectfont
+  \setlength{\parindent}{0pt}%
+  \setlength{\leftskip}{1.5em}%
+  \noindent\llap{\makebox[1.5em][l]{\@makefnmark}}#1\par
+  % Include the last line's depth in the space reserved for the note.
+  \kern0pt}

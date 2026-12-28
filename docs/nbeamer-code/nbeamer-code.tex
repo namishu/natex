@@ -35,16 +35,16 @@ def midpoint(a, b):
 \begin{frame}[fragile]{行内代码}
 要在正文中写出一条 LaTeX 命令，把它放进 \incode{\incode{...}}：
 \begin{ncode}
-\incode{\vspace{\nbgrid}}
+\incode{\vspace{\natexgrid}}
 \end{ncode}
-用 \incode{\vspace{\nbgrid}} 在段间增加一格留白。
+用 \incode{\vspace{\natexgrid}} 在段间增加一格留白。
 
 反斜杠和花括号都会原样显示。要引用单独的左花括号，可以用分隔符写成 \incode+\incode|{|+。
 \end{frame}
 
 \begin{frame}[fragile]{代码块}
 \begin{columns}
-\begin{column}{11\nbgrid}
+\begin{column}{11\natexgrid}
 \textbf{效果}
 \begin{ncode}[language=Python]
 def midpoint(a, b):
@@ -52,8 +52,8 @@ def midpoint(a, b):
     return total / 2
 \end{ncode}
 \end{column}%
-\hspace{2\nbgrid}%
-\begin{column}{15\nbgrid}
+\hspace{2\natexgrid}%
+\begin{column}{15\natexgrid}
 \textbf{源码}
 \begin{ncode}[escapeinside={(*@}{@*)}]
 \begin{ncode}[language=Python]
@@ -70,14 +70,14 @@ def midpoint(a, b):
 \section{排版}
 \begin{frame}[fragile]{自动换行}
 \begin{columns}
-\begin{column}{13\nbgrid}
+\begin{column}{13\natexgrid}
 \begin{ncode}[language=Python]
 def area(width, height, scale):
     return width * height * scale * scale
 \end{ncode}
 \end{column}%
-\hspace{2\nbgrid}%
-\begin{column}{13\nbgrid}
+\hspace{2\natexgrid}%
+\begin{column}{13\natexgrid}
 左栏的 \incode{return} 语句在源码中只有一行。由于这行代码超过栏宽，\incode{ncode} 会自动换行。
 
 源码中无需手动断行。排版后，相邻两行的基线仍相距一格。

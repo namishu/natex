@@ -1,11 +1,11 @@
 {
   "latex-workshop.latex.tools": [
     {
-      "name": "nbeamer-xelatex",
+      "name": "natex-xelatex",
       "command": "latexmk",
       "args": [
         "-r",
-        "%WORKSPACE_FOLDER%/latexmkrc",
+        "%WORKSPACE_FOLDER%/.latexmkrc",
         "-xelatex",
         "-synctex=1",
         "-interaction=nonstopmode",
@@ -17,8 +17,8 @@
   ],
   "latex-workshop.latex.recipes": [
     {
-      "name": "nbeamer (XeLaTeX)",
-      "tools": ["nbeamer-xelatex"]
+      "name": "natex (XeLaTeX)",
+      "tools": ["natex-xelatex"]
     }
   ],
   "latex-workshop.latex.recipe.default": "first",
