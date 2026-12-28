@@ -12,12 +12,12 @@
 \date{}
 \renewcommand{\@maketitle}{%
   \begingroup
-  \raggedright
+  \centering
   {\fontsize{22pt}{1.5\natexgrid}\selectfont\bfseries\@title\par}%
   \small
   \ifx\@author\@empty\else
     \vspace{.5\natexgrid}%
-    \begin{tabular}[t]{@{}l@{}}\@author\end{tabular}\par
+    \begin{tabular}[t]{@{}c@{}}\@author\end{tabular}\par
   \fi
   \ifx\@date\@empty\else\@date\par\fi
   \endgroup
