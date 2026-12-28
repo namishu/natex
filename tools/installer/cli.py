@@ -56,6 +56,39 @@ def package_files(manifest):
     return [TEX / name for name in names] + PACKAGE_FILES + [TEX_REQUIREMENTS, MANIFEST]
 
 
+def status(args):
+    lookup = shutil.which("kpsewhich")
+    if not lookup and not args.texmfhome:
+        raise ValueError("Cannot locate TEXMFHOME. Add kpsewhich to PATH or supply --texmfhome DIR.")
+    root = texmf_root(args)
+    print(f"Installation root: {root}")
+    manifest = root / MANIFEST
+    if manifest.is_file():
+        files = package_files(manifest.read_text())
+        missing = [file for file in files if not (root / file).is_file()]
+        print("natex: incomplete" if missing else "natex: installed")
+        for file in missing:
+            print(f"  Missing: {file}")
+    else:
+        print("natex: no installation manifest")
+    print(f"Classes and extensions: {root / TEX}")
+    print(f"Documentation: {root / DOC}")
+    for file in WENKAI_FILES:
+        print(f"{file.name}: {root / file if (root / file).is_file() else 'not installed here'}")
+
+    # Keep the real search path, even when inspecting a different installation.
+    if not lookup:
+        print("TeX lookup unavailable (kpsewhich not found)")
+        return
+    print("TeX lookup from the current directory:")
+    for file in [TEX / "narticle.cls", TEX / "nbeamer.cls", *WENKAI_FILES]:
+        result = subprocess.run([lookup, file.name], stdout=subprocess.PIPE, text=True)
+        if result.returncode not in (0, 1):
+            result.check_returncode()
+        path = result.stdout.strip()
+        print(f"  {file.name}: {Path(path).resolve() if path else 'not found'}")
+
+
 def uninstall(args):
     root = texmf_root(args)
     if not root.exists():
@@ -231,12 +264,16 @@ def main():
         source.add_argument("--version", help="GitHub release tag (default: latest)")
         source.add_argument("--from-dir", type=Path, help="Local release assets")
         action.add_argument("--texmfhome", type=Path)
+    info = actions.add_parser("status", help="Show installation paths and TeX file lookup results")
+    info.add_argument("--texmfhome", type=Path, help="Inspect a custom installation directory")
     removal = actions.add_parser("uninstall")
     removal.add_argument("--fonts-only", action="store_true", help="Remove only the wenkai font files")
     removal.add_argument("--texmfhome", type=Path)
     try:
         args = parser.parse_args()
-        if args.command == "uninstall":
+        if args.command == "status":
+            status(args)
+        elif args.command == "uninstall":
             uninstall(args)
         else:
             install(args)

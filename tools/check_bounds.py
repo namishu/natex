@@ -1,4 +1,4 @@
-"""Report ink outside nbeamer body rectangles without modifying the PDF on disk."""
+"""Check narticle page regions and nbeamer body rectangles without modifying the PDF on disk."""
 # /// script
 # requires-python = ">=3.10"
 # dependencies = ["pymupdf>=1.25,<2"]
@@ -14,7 +14,7 @@ try:
 except ModuleNotFoundError:
     if shutil.which("uv"):
         os.execvp("uv", ["uv", "run", "--script", __file__, *sys.argv[1:]])
-    sys.exit("nbeamer: PDF bounds checking requires PyMuPDF (python3 -m pip install pymupdf) or uv.")
+    sys.exit("natex: PDF bounds checking requires PyMuPDF (python3 -m pip install pymupdf) or uv.")
 
 
 NUMBER = rb"(-?[\d.]+)"
@@ -91,13 +91,61 @@ def body_overflow(page, bounds):
             if delta > 1/SCALE]
 
 
-def main(path):
+def article_overflow(page, layout):
+    """Look for visible ink in the margins and gaps between the three regions."""
+    left, width, head, height, gap, body_height, footskip = layout
+    top = head + height + gap
+    bottom = top + body_height
+    foot = bottom + footskip - height / 2
+    right = left + width
+    # Suppress grid and box strokes in memory only. Preserve graphics state.
+    data = page.read_contents()
+    data = data.replace(b"/NArticleGuides BMC", b"q 0 0 0 0 re W n")
+    data = data.replace(b"EMC /NArticleGuidesEnd MP", b"Q")
+    doc = page.parent
+    ref = doc.get_new_xref()
+    doc.update_object(ref, "<<>>")
+    doc.update_stream(ref, data)
+    page.set_contents(ref)
+    w, h = page.rect.width, page.rect.height
+    # Allow 1 bp for glyph overhangs, rule edges and raster rounding.
+    margins = {
+        "left": (0, 0, left - 1, h),
+        "right": (right + 1, 0, w, h),
+        "top": (left, 0, right, head - 1),
+        "header/body gap": (left, head + height + 1, right, top - 1),
+        "body/footer gap": (left, bottom + 1, right, foot - 1),
+        "bottom": (left, foot + height + 1, right, h),
+    }
+    display = page.get_displaylist(annots=False)
+    for name, rect in margins.items():
+        clip = pdf.Rect(rect)
+        if clip.is_empty:
+            continue
+        pix = display.get_pixmap(matrix=pdf.Matrix(3, 3), colorspace=pdf.csGRAY,
+                                 alpha=True, clip=clip)
+        if pix.samples[1::2].strip(b"\0"):
+            yield name
+
+
+def main(path, strict):
     clipped = False
+    checked = 0
     with pdf.open(path) as doc:
         for page in doc:
+            kind, value = doc.xref_get_key(page.xref, "NArticleLayout")
+            if kind == "array":
+                checked += 1
+                excess = list(article_overflow(page, map(float, value.strip("[]").split())))
+                if excess:
+                    clipped = True
+                    print(f"Class narticle Warning: page {page.number+1}, ink outside layout: "
+                          + ", ".join(excess), file=sys.stderr)
+                continue
             kind, value = doc.xref_get_key(page.xref, "NBeamerBody")
             if kind != "array":
                 continue
+            checked += 1
             bounds = pdf.Rect(*map(float, value.strip("[]").split()))
             frame = doc.xref_get_key(page.xref, "NBeamerFrame")[1]
             title = doc.xref_get_key(page.xref, "NBeamerTitle")[1]
@@ -108,6 +156,11 @@ def main(path):
                 print(f"Class nbeamer Warning: page {page.number+1}, frame {frame} "
                       f"({title or 'untitled'}): body clipped: {detail}", file=sys.stderr)
 
+        if strict:
+            print(f"{path}: checked {checked}/{len(doc)} pages")
+            if not checked:
+                print("No natex layout information found.", file=sys.stderr)
+                return True
     return clipped
 
 
@@ -117,4 +170,4 @@ if __name__ == "__main__":
     parser.add_argument("pdf")
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
-    sys.exit(int(main(args.pdf) and args.strict))
+    sys.exit(int(main(args.pdf, args.strict) and args.strict))

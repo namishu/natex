@@ -5,7 +5,7 @@
       "command": "latexmk",
       "args": [
         "-r",
-        "%WORKSPACE_FOLDER%/latexmkrc",
+        "%WORKSPACE_FOLDER%/.latexmkrc",
         "-xelatex",
         "-synctex=1",
         "-interaction=nonstopmode",

@@ -1,5 +1,5 @@
 \documentclass{narticle}
-\natexsetup{grid=true,boxes=true}
+\natexsetup{lhead={© 2026 Namishu}}
 \title{用 narticle 写文章}
 \author{Namishu\thanks{手册源文件与示例见 \url{https://github.com/namishu/natex}。}}
 \institute{纳米树研究室}
@@ -167,15 +167,14 @@
 \end{verbatim}
 
 \section{检查版面与定稿}
-\subsection{查看页面网格}
-本手册在导言区开启了两种辅助线。浅色方格用来量距离，深色边框标出页眉、正文和页脚。页眉和页脚各高 2 格，与正文各隔 1 格。只看边框时，把下面一行中的 \texttt{grid=true} 改成 \texttt{grid=false}。
-\begin{verbatim}
-\natexsetup{grid=true,boxes=true}
-\end{verbatim}
+\subsection{页面网格与页眉页脚}
+在导言区用 \verb|\natexsetup{grid=true,boxes=true}| 显示网格和边框。页眉和页脚各高 2 格，与正文各隔 1 格。只看边框时，改用 \verb|grid=false|。
 
-一张 A4 纸横排 35 格，竖排 49 格，每格边长 6\,mm。四边各留 4 格后，版心宽 27 格、高 41 格，即 $162\times246$\,mm。纸张高度比网格多出 3\,mm，上下各分得 1.5\,mm，因此左右边距各为 24\,mm，上下边距各为 25.5\,mm。
+A4 页面容纳 $35\times49$ 格，每格边长 6\,mm。四边各留 4 格，版心为 $27\times41$ 格，即 $162\times246$\,mm。剩余的 3\,mm 上下平分，左右边距为 24\,mm，上下边距为 25.5\,mm。
 
 正文为 11\,pt，行距 1 格。摘要、题注和脚注行距 $3/4$ 格。代码块前后、图表与题注之间各留半格。独立公式上下通常各留半格，遇短行可缩小。
+
+本手册用 \verb|\natexsetup{lhead={© 2026 Namishu}}| 设置左页眉，从第二页显示。默认页眉留空，页码在页脚居中。页眉从左到右用 \verb|lhead|、\verb|chead|、\verb|rhead|，页脚用 \verb|lfoot|、\verb|cfoot|、\verb|rfoot|。用 \verb|lhead={}| 清空左页眉。
 
 \subsection{字体与文字强调}
 英文和数字默认使用 Latin Modern。中文优先使用霞鹜文楷 Light，粗体使用 Medium。缺少其中任一字重时，默认改用 Fandol 宋体。也可以在文档第一行明确选择字体方案。
@@ -194,7 +193,7 @@
 在节标题后写 \verb|\label{sec:picture}|，用 \verb|\autoref{sec:picture}| 得到\autoref{sec:picture}。如果只想取编号，可以写 \verb|第~\ref{sec:picture} 节|，得到第~\ref{sec:picture} 节。用 \verb|\pageref{fig:square}| 取图片所在的页码。例如，\autoref{fig:square} 在第~\pageref{fig:square} 页。
 
 \subsection{核对引用与分页}
-定稿前先删除导言区的 \verb|\natexsetup| 设置，重新编译。检查\autoref{fig:square}、\autoref{tab:areas} 和式~\eqref{eq:ring} 的编号能否跳转到对应位置。若出现问号，检查标签有无拼错或重复，再运行 \verb|latexmk -xelatex main.tex| 更新引用。
+定稿前关闭网格和边框，重新编译。检查\autoref{fig:square}、\autoref{tab:areas} 和式~\eqref{eq:ring} 的编号能否跳转到对应位置。若出现问号，检查标签有无拼错或重复，再运行 \verb|latexmk -xelatex main.tex| 更新引用。
 
 通读 PDF，检查跨页段落、页底的小标题和图表的位置。
 \end{document}

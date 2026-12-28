@@ -1,6 +1,7 @@
 % Center the whole cells on A4. The remaining paper is split equally.
 \setlength{\natex@gridunit}{6mm}
 \ExplSyntaxOn
+\cs_new_eq:NN \narticle@bp \dim_to_decimal_in_bp:n
 \cs_new:Npn \narticle@cells #1
   { \int_div_truncate:nn { \dim_to_decimal_in_sp:n {#1} }
                           { \dim_to_decimal_in_sp:n {\natex@gridunit} } }
@@ -15,6 +16,13 @@
 \raggedbottom
 \AddToHook{shipout/background}{%
   \begingroup
+  % Page coordinates in bp, measured from the upper left. Keep diagnostics
+  % independent of the current grid size and of whether guides are visible.
+  \special{pdf:put @thispage << /NArticleLayout [
+    \narticle@bp{1in+\hoffset+\oddsidemargin} \narticle@bp{\textwidth}
+    \narticle@bp{1in+\voffset+\topmargin} \narticle@bp{\headheight}
+    \narticle@bp{\headsep} \narticle@bp{\textheight} \narticle@bp{\footskip}] >>}%
+  \special{pdf:code /NArticleGuides BMC}%
   \setlength{\unitlength}{\natexgrid}%
   \ifnatex@defaultgrid
     \color{black!15}\linethickness{.2pt}%
@@ -32,13 +40,30 @@
       \put(0,-\textheight){\framebox(\textwidth,\textheight){}}%
       \put(0,-\textheight-\footskip-.5\headheight){\framebox(\textwidth,\headheight){}}}%
   \fi
+  \special{pdf:code EMC /NArticleGuidesEnd MP}%
   \endgroup}
+% Store tokens without expansion so page numbers and marks resolve at shipout.
+\pgfkeys{/natex/.cd,
+  lhead/.store in=\narticle@lhead, chead/.store in=\narticle@chead,
+  rhead/.store in=\narticle@rhead, lfoot/.store in=\narticle@lfoot,
+  cfoot/.store in=\narticle@cfoot, rfoot/.store in=\narticle@rfoot}
+\natexsetup{lhead={},chead={},rhead={},lfoot={},cfoot={\thepage},rfoot={}}
+
+% The header baseline is at the bottom edge, the footer baseline at mid-height.
+\newcommand{\narticle@runningline}[4]{%
+  \normalfont\footnotesize
+  \raisebox{\dimexpr#1+.5\depth-.5\height\relax}[0pt][0pt]{%
+    \hbox to \textwidth{\rlap{#2}\hfil{#3}\hfil\llap{#4}}}}
 \let\narticle@plain\ps@plain
 \renewcommand{\ps@plain}{%
   \narticle@plain
-  % The footer baseline lies on the centerline of the two-cell footer.
-  \def\@oddfoot{\hfil\footnotesize
-    \raisebox{\dimexpr.5\depth-.5\height\relax}[0pt][0pt]{\thepage}\hfil}%
+  % Count shipped pages so restarting page numbering does not hide another header.
+  \def\@oddhead{\ifnum\ReadonlyShipoutCounter>0\relax
+    \narticle@runningline{.5\headheight}%
+    {\narticle@lhead}{\narticle@chead}{\narticle@rhead}\fi}%
+  \def\@oddfoot{\narticle@runningline{0pt}%
+    {\narticle@lfoot}{\narticle@cfoot}{\narticle@rfoot}}%
+  \let\@evenhead\@oddhead
   \let\@evenfoot\@oddfoot}
 \pagestyle{plain}
 

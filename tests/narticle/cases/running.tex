@@ -1,0 +1,16 @@
+\documentclass[fontset=fandol]{narticle}
+\natexsetup{lhead={Left},chead={Middle},rhead={Page \thepage},
+            lfoot={Alpha},cfoot={Beta},rfoot={Gamma}}
+\title{Title}
+\author{Author}
+\date{}
+\begin{document}
+\maketitle
+First
+\clearpage
+Second
+\clearpage
+\pagenumbering{arabic}
+\natexsetup{chead={},cfoot={}}
+Third
+\end{document}

@@ -1,0 +1,13 @@
+\documentclass[fontset=fandol]{narticle}
+\natexsetup{grid=true,boxes=true}
+\begin{document}
+Normal body.
+\newpage
+\noindent\makebox[0pt][l]{\rule{\dimexpr\textwidth+6mm}{1mm}}Right margin.
+\newpage
+\natexsetup{lhead={\hspace*{-6mm}Header}}
+Left margin.
+\newpage
+\natexsetup{lhead={},cfoot={\rule{1mm}{20mm}}}
+Footer exceeds its band.
+\end{document}

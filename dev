@@ -17,19 +17,20 @@ def check(pdf):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("test", help="Run the regression suite")
+    commands.add_parser("test", help="Run all regressions or a single suite")
     docs = commands.add_parser("docs", help="Build and check the manuals and design document")
     docs.add_argument("name", nargs="?", choices=DOCUMENTS, help="Build only this document")
     bounds = commands.add_parser("check", help="Fail if PDF body content overflows")
     bounds.add_argument("pdf", type=Path)
     package = commands.add_parser("package", help="Build local release assets in .build/dist")
     package.add_argument("--repo", default="", help="GitHub owner/repo embedded in the installer")
+    if sys.argv[1:2] == ["test"]:
+        subprocess.run([sys.executable, ROOT / "tests/run.py", *sys.argv[2:]], check=True)
+        return
     args = parser.parse_args()
 
-    if args.command == "test":
-        subprocess.run([sys.executable, TOOLS / "test.py"], cwd=ROOT, check=True)
-    elif args.command == "package":
-        subprocess.run([sys.executable, TOOLS / "release.py", "--repo", args.repo], cwd=ROOT, check=True)
+    if args.command == "package":
+        subprocess.run([sys.executable, TOOLS / "installer/build.py", "--repo", args.repo], cwd=ROOT, check=True)
     elif args.command == "check":
         check(args.pdf)
     else:

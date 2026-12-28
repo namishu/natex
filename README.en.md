@@ -1,0 +1,121 @@
+<h1 align="center">natex</h1>
+
+<p align="center">Minimalist LaTeX templates for writing and presenting in Chinese and English.</p>
+
+<p align="center">
+  <a href="https://namishu.com"><img src="https://img.shields.io/badge/Namishu-Typesetting-000000?style=flat" alt="Namishu Typesetting"></a>
+  <a href="https://github.com/namishu/natex/releases/latest"><img src="https://img.shields.io/github/v/release/namishu/natex?label=Version&amp;color=E05D44&amp;style=flat" alt="Latest release"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/LaTeX-TeX_Live_2026-3776AB?style=flat" alt="LaTeX · TeX Live 2026"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22A06B?style=flat" alt="MIT License"></a>
+</p>
+
+<p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
+
+## Templates
+
+| Name | Description | Examples |
+|---|---|---|
+| `narticle` | Single-column A4 layout for papers, handouts and technical documents | [PDF](docs/narticle/narticle.pdf) · [TeX](docs/narticle/narticle.tex) |
+| `nbeamer` | 16:9 slides for lectures, talks and research presentations | [PDF](docs/nbeamer/nbeamer.pdf) · [TeX](docs/nbeamer/nbeamer.tex) |
+
+### Slide extensions
+
+| Name | Description | Examples |
+|---|---|---|
+| `nbeamer-code` | Inline code and code blocks with automatic line wrapping | [PDF](docs/nbeamer-code/nbeamer-code.pdf) · [TeX](docs/nbeamer-code/nbeamer-code.tex) |
+| `nbeamer-images` | Arrange images in rows and columns | [PDF](docs/nbeamer-images/nbeamer-images.pdf) · [TeX](docs/nbeamer-images/nbeamer-images.tex) |
+
+## Install
+
+You’ll need **TeX Live 2026** and **Python 3.11 or later**.
+
+1. Download the `natex` installer from [GitHub Releases](https://github.com/namishu/natex/releases).
+2. Open a terminal in the download folder and run the command for your platform.
+
+**macOS / Linux**
+
+```sh
+python3 natex install
+```
+
+**Windows · PowerShell**
+
+```powershell
+py -3 natex install
+```
+
+One installation includes both templates and both extensions. The installer adds any missing TeX packages and downloads LXGW WenKai.
+
+## Quick start
+
+Choose a document class and use XeLaTeX for either example.
+
+### Write an article
+
+```latex
+\documentclass[language=en]{narticle}
+
+\title{My First Article}
+\author{Alex Chen}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+Hello, world!
+
+\end{document}
+```
+
+### Create slides
+
+```latex
+\documentclass{nbeamer}
+
+\title{My First Talk}
+\author{Alex Chen}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Introduction}
+  Hello, world!
+\end{frame}
+
+\end{document}
+```
+
+## Commands
+
+Run these commands in the installer folder. On Windows, replace `python3` with `py -3`.
+
+| Task | Command |
+|---|---|
+| Install | `python3 natex install` |
+| Check installation status and file locations | `python3 natex status` |
+| Update | `python3 natex update` |
+| Uninstall | `python3 natex uninstall` |
+
+## Development commands
+
+Run these commands from the repository root.
+
+| Task | Command |
+|---|---|
+| Run regression tests | `./dev test` |
+| Build and check all documents | `./dev docs` |
+| Build and check one document | `./dev docs narticle` |
+| Check slides for overflowing body content | `./dev check docs/nbeamer/nbeamer.pdf` |
+| Build the installer | `./dev package --repo namishu/natex` |
+
+To build a different document, replace `narticle` with `nbeamer`, `nbeamer-code`, `nbeamer-images` or `design`. The PDFs are in `.build/docs/` and the installer is at `.build/dist/natex`.
+
+## License
+
+[MIT License](LICENSE)

@@ -4,7 +4,8 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 
 
 def build(output, repo):
@@ -17,16 +18,14 @@ def build(output, repo):
         names = tuple(p.name for p in sources)
         if len(names) != len(set(names)):
             raise ValueError("Duplicate TeX filenames in package")
-        main = (ROOT / "tools/natex").read_text().replace('DEFAULT_REPO = ""', f'DEFAULT_REPO = {repo!r}')
+        main = (HERE / "cli.py").read_text().replace('DEFAULT_REPO = ""', f'DEFAULT_REPO = {repo!r}')
         bundle.writestr("__main__.py", main)
         bundle.writestr("doc/latex/natex/files.txt", "\n".join(names) + "\n")
         for file in sources:
             bundle.write(file, f"tex/latex/natex/{file.name}")
-        bundle.write(ROOT / "font-sources.toml", "doc/latex/natex/font-sources.toml")
-        bundle.write(ROOT / "fonts/OFL.txt", "doc/latex/natex/OFL.txt")
-        bundle.write(ROOT / "texlive-requirements.txt", "doc/latex/natex/texlive-requirements.txt")
-        bundle.write(ROOT / "LICENSE", "doc/latex/natex/LICENSE")
-        bundle.write(ROOT / "README.md", "doc/latex/natex/README.md")
+        for source in (HERE / "font-sources.toml", HERE / "OFL.txt", HERE / "texlive-requirements.txt",
+                       ROOT / "LICENSE", ROOT / "README.md"):
+            bundle.write(source, f"doc/latex/natex/{source.name}")
     installer.chmod(0o755)
     installer.replace(output / "natex")
 
