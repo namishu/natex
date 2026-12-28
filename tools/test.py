@@ -497,6 +497,29 @@ def check_image_grids(work, env, check):
     assert "capacity exceeded" in compile_case(CASES / "images/capacity.tex", work, env, expected=1)
 
 
+def check_footnotes(work, env):
+    compile_case(CASES / "article/footnotes.tex", work, env)
+    mm = 72 / 25.4
+    with pdf.open(work / "footnotes.pdf") as doc:
+        assert len(doc) == 2
+        for page in doc:
+            rule, = [d for d in page.get_drawings() if abs(d["rect"].width - 36 * mm) < .1]
+            assert abs(rule["rect"].x0 - 24 * mm) < .1
+            assert abs(rule["width"] - .4) < .02
+            spans = [s for b in page.get_text("dict")["blocks"] for line in b.get("lines", [])
+                     for s in line["spans"] if s["text"].startswith(("First", "Continuation", "Second", "Last"))]
+            assert len(spans) == (3 if page.number == 0 else 1)
+            assert all(abs(s["size"] - 9) < .1 for s in spans)
+            baselines = [s["origin"][1] / mm for s in spans]
+            assert abs(baselines[-1] - 270.15) < .1
+            if page.number == 0:
+                assert abs(baselines[1] - baselines[0] - 4.5) < .1
+                assert abs(baselines[2] - baselines[1] - 6) < .1
+            else:
+                figure, = page.search_for("Bottom float")
+                assert figure.y1 < rule["rect"].y0
+
+
 def test(work):
     tree = work / "texmf"
     dist = work / "dist"
@@ -539,6 +562,7 @@ def test(work):
             assert rows
             center = (pix.y + (rows[0] + rows[-1] + 1) / 2) / (8 * mm)
             assert abs(center - 283.5) < .1, center
+    check_footnotes(work, env)
     test_asset(work / "wide.png", 120, 30)
     test_asset(work / "tall.png", 30, 120)
     check_truncation(work, env)

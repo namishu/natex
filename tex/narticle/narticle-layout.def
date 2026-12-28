@@ -28,3 +28,22 @@
     \raisebox{\dimexpr.5\depth-.5\height\relax}[0pt][0pt]{\thepage}\hfil}%
   \let\@evenfoot\@oddfoot}
 \pagestyle{plain}
+
+% Keep notes inside the text area, below any bottom floats.
+\AssignSocketPlug{build/column/outputbox}{space-floats-footnotes}
+% A 3/4-cell line has a 30% strut depth. Reserve another 1/4 cell
+% above each note, so consecutive single-line notes are one cell apart.
+\setlength{\footnotesep}{.775\natexgrid}
+\setlength{\skip\footins}{1.25\natexgrid}
+\renewcommand{\footnoterule}{%
+  % The first note already includes a quarter cell of space.
+  \kern-.25\natexgrid
+  \hrule width 6\natexgrid height .4pt
+  \kern\dimexpr.25\natexgrid-.4pt\relax}
+\renewcommand{\@makefntext}[1]{%
+  \fontsize{9pt}{.75\natexgrid}\selectfont
+  \setlength{\parindent}{0pt}%
+  \setlength{\leftskip}{1.5em}%
+  \noindent\llap{\makebox[1.5em][l]{\@makefnmark}}#1\par
+  % Include the last line's depth in the space reserved for the note.
+  \kern0pt}

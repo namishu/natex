@@ -1,4 +1,4 @@
-\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\NeedsTeXFormat{LaTeX2e}[2025-06-01]
 \ProvidesClass{narticle}[2026/12/28 Grid-based bilingual articles]
 \input{natex-options.def}
 \DeclareOption*{\ClassError{narticle}{Unsupported class option '\CurrentOption'}{Choose fontset=auto, fandol, or custom.}}
