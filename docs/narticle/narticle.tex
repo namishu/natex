@@ -2,9 +2,6 @@
 \natexsetup{grid=true,boxes=true}
 \title{用 narticle 写文章}
 \author{Namishu}
-\renewcommand{\abstractname}{摘要}
-\renewcommand{\figurename}{图}
-\renewcommand{\tablename}{表}
 
 \begin{document}
 \maketitle
@@ -31,7 +28,7 @@
 \subsection{标题、署名与摘要}
 从文件开头到 \verb|\begin{document}| 之前的部分叫作导言区。这里可以设置标题、作者和日期。正文中的 \verb|\maketitle| 把这三项居中排在同一页上。省略 \verb|\author| 或 \verb|\date|，对应的行就会消失。需要记录成文日期时，可以写 \verb|\date{2026 年 12 月 28 日}|。
 
-摘要放在标题下方，用 \verb|\begin{abstract}| 和 \verb|\end{abstract}| 包起来。默认标题是 Abstract。中文文章可以在导言区加入 \verb|\renewcommand{\abstractname}{摘要}|。本手册也用相同的方法把 \verb|\figurename| 和 \verb|\tablename| 分别设为“图”和“表”。
+摘要放在标题下方，用 \verb|\begin{abstract}| 和 \verb|\end{abstract}| 包起来。默认使用中文名称，如“摘要”“图”和“表”。英文文章可在首行写 \verb|\documentclass[language=en]{narticle}|，目录和参考文献等标题也会切换为英文。显式指定中文用 \verb|language=zh|。
 
 \subsection{章节与段落}
 用 \verb|\section|、\verb|\subsection| 和 \verb|\subsubsection| 划分层次。短文通常只需前两级。若引言无需编号，可以写 \verb|\section*{引言}|。长文可以在摘要后插入 \verb|\tableofcontents|，让读者从目录跳转到相应章节。

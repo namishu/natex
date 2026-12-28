@@ -497,6 +497,28 @@ def check_image_grids(work, env, check):
     assert "capacity exceeded" in compile_case(CASES / "images/capacity.tex", work, env, expected=1)
 
 
+def check_article_language(work, env):
+    source = work / "language.tex"
+    for option, labels in [
+        ("", ("摘要", "图1", "表1", "目录", "参考文献")),
+        (",language=zh", ("摘要", "图1", "表1", "目录", "参考文献")),
+        (",language=en", ("Abstract", "Figure1", "Table1", "Contents", "References")),
+    ]:
+        source.write_text(r"\documentclass[fontset=fandol" + option + r"""]{narticle}
+\renewcommand{\indexname}{Custom}
+\begin{document}
+\begin{abstract}Text\end{abstract}
+\begin{figure}[h]\caption{A}\end{figure}
+\begin{table}[h]\caption{B}\end{table}
+\contentsname\quad\refname\quad\indexname
+\end{document}
+""")
+        compile_case(source, work, env, passes=1)
+        with pdf.open(source.with_suffix(".pdf")) as doc:
+            text = "".join("".join(page.get_text().split()) for page in doc)
+            assert all(label in text for label in (*labels, "Custom")), (option, text)
+
+
 def check_footnotes(work, env):
     compile_case(CASES / "article/footnotes.tex", work, env)
     mm = 72 / 25.4
@@ -562,6 +584,7 @@ def test(work):
             assert rows
             center = (pix.y + (rows[0] + rows[-1] + 1) / 2) / (8 * mm)
             assert abs(center - 283.5) < .1, center
+    check_article_language(work, env)
     check_footnotes(work, env)
     test_asset(work / "wide.png", 120, 30)
     test_asset(work / "tall.png", 30, 120)

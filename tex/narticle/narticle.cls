@@ -1,9 +1,25 @@
 \NeedsTeXFormat{LaTeX2e}[2025-06-01]
 \ProvidesClass{narticle}[2026/12/28 Grid-based bilingual articles]
 \input{natex-options.def}
-\DeclareOption*{\ClassError{narticle}{Unsupported class option '\CurrentOption'}{Choose fontset=auto, fandol, or custom.}}
-\ProcessOptions\relax
+\newif\ifnarticle@chinese
+\DeclareOption{language=zh}{\narticle@chinesetrue}
+\DeclareOption{language=en}{\narticle@chinesefalse}
+\ExecuteOptions{language=zh}
+\DeclareOption*{\ClassError{narticle}{Unsupported class option '\CurrentOption'}{Use language=zh or language=en and fontset=auto, fandol, or custom.}}
+\ProcessOptions*\relax
 \LoadClass[a4paper,11pt]{article}
+% English uses the standard article names. Authors can override individual names.
+\ifnarticle@chinese
+  \renewcommand{\abstractname}{摘要}
+  \renewcommand{\figurename}{图}
+  \renewcommand{\tablename}{表}
+  \renewcommand{\contentsname}{目录}
+  \renewcommand{\listfigurename}{插图目录}
+  \renewcommand{\listtablename}{表格目录}
+  \renewcommand{\refname}{参考文献}
+  \renewcommand{\appendixname}{附录}
+  \renewcommand{\indexname}{索引}
+\fi
 \RequirePackage{iftex}
 \RequireXeTeX
 \RequirePackage{lmodern}
