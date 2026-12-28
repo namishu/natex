@@ -31,7 +31,7 @@
 
 使用 **Python 3.11 或更高版本** 安装，用 **XeLaTeX** 编译。一次安装包含两种文档类、两个幻灯片扩展以及共用的霞鹜文楷 Light 和 Medium 字体。
 
-**从独立版 nbeamer 迁移**　先使用原安装器运行 `python3 nbeamer uninstall`。保留文稿中的 `\documentclass{nbeamer}`，把 `\nbsetup` 和 `\nbgrid` 分别替换为 `\natexsetup` 和 `\natexgrid`。旧命令已移除。
+**从独立版 nbeamer 迁移**　先使用原安装器运行 `python3 nbeamer uninstall`。保留文稿中的 `\documentclass{nbeamer}`，把 `\nbsetup` 和 `\nbgrid` 分别替换为 `\natexsetup` 和 `\natexgrid`。将 `\nbemph` 和 `\nbmute` 分别改为 `\nemph` 和 `\nmute`。旧命令已移除。
 
 从 [GitHub Releases](https://github.com/namishu/natex/releases) 下载名为 `natex` 的安装器。若只有旧版 nbeamer 发布包，可在本仓库根目录运行 `./dev package --repo namishu/natex`，从 `.build/dist/` 取得安装器。在安装器所在目录运行以下命令。
 

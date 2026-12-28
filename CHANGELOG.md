@@ -4,7 +4,7 @@
 
 - Renamed the project and installer to natex. One installation includes narticle, nbeamer and both slide extensions.
 - Added narticle for A4 articles with a 6 mm grid and optional layout guides.
-- **Breaking change** — Replace `\nbsetup` with `\natexsetup` and `\nbgrid` with `\natexgrid`. Uninstall standalone nbeamer before installing natex.
+- **Breaking change** — Replace `\nbsetup` with `\natexsetup` and `\nbgrid` with `\natexgrid`. Replace `\nbemph` with `\nemph` and `\nbmute` with `\nmute`. Uninstall standalone nbeamer before installing natex.
 
 ## 0.1.0 — 2026-11-25
 

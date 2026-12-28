@@ -47,6 +47,7 @@
 \input{narticle-layout.def}
 \input{narticle-style.def}
 \RequirePackage[hidelinks]{hyperref}
+\input{natex-colors.def}
 \ifnarticle@chinese
   \renewcommand{\figureautorefname}{\figurename}
   \renewcommand{\tableautorefname}{\tablename}

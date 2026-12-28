@@ -31,7 +31,7 @@ For slides, see [Code listings](docs/nbeamer-code/nbeamer-code.pdf), [Image grid
 
 Install with **Python 3.11 or later** and compile with **XeLaTeX**. One installation includes both classes, both slide extensions and the Light and Medium weights of LXGW WenKai.
 
-**Moving from standalone nbeamer** — Run `python3 nbeamer uninstall` with the old installer first. Keep `\documentclass{nbeamer}` and replace `\nbsetup` and `\nbgrid` with `\natexsetup` and `\natexgrid` respectively. The old commands have been removed.
+**Moving from standalone nbeamer** — Run `python3 nbeamer uninstall` with the old installer first. Keep `\documentclass{nbeamer}` and replace `\nbsetup` and `\nbgrid` with `\natexsetup` and `\natexgrid` respectively. Replace `\nbemph` with `\nemph` and `\nbmute` with `\nmute`. The old commands have been removed.
 
 Download the `natex` installer from [GitHub Releases](https://github.com/namishu/natex/releases). If only standalone nbeamer releases are available, run `./dev package --repo namishu/natex` at the repository root to build the installer in `.build/dist/`. From the installer directory, run the command for your platform.
 

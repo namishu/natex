@@ -21,11 +21,10 @@
 \setbeamercolor*{date}{fg=black!50}
 \setbeamercolor{normal text}{fg=black,bg=white}
 \setbeamercolor{structure}{fg=black}
-\definecolor{nbeamerMute}{HTML}{686868}
-\definecolor{nbeamerEmphasis}{HTML}{245B94}
+\input{natex-colors.def}
+\colorlet{nbeamerMute}{natexMute}
+\colorlet{nbeamerEmphasis}{natexEmphasis}
 \definecolor{nbeamerAlert}{HTML}{A33939}
-\DeclareRobustCommand{\nbmute}[1]{\textcolor{nbeamerMute}{#1}}
-\DeclareRobustCommand{\nbemph}[1]{\textcolor{nbeamerEmphasis}{#1}}
 \setbeamercolor{alerted text}{fg=nbeamerAlert}
 \setbeamercolor{example text}{fg=black}
 \setbeamercolor{button}{fg=white,bg=black}
@@ -38,10 +37,7 @@
 \setbeamertemplate{subsection in toc shaded}[default][100]
 \hypersetup{hidelinks}
 \renewcommand<>{\emph}[1]{\alt#2{{\def\ULthickness{.55pt}\CJKunderline{#1}}}{#1}}
-\pdfstringdefDisableCommands{%
-  \let\emph\@firstofone
-  \let\nbmute\@firstofone
-  \let\nbemph\@firstofone}
+\pdfstringdefDisableCommands{\let\emph\@firstofone}
 \setbeamerfont{alerted text}{series=\bfseries}
 \setbeamerfont{structure}{series=\bfseries}
 \setbeamerfont{section in toc}{size=\large,series=\mdseries}

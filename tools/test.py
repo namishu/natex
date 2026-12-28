@@ -597,6 +597,9 @@ def test(work):
             assert rows
             center = (pix.y + (rows[0] + rows[-1] + 1) / 2) / (8 * mm)
             assert abs(center - 283.5) < .1, center
+        colors = {s["text"].strip(): s["color"] for b in doc[1].get_text("dict")["blocks"]
+                  for line in b["lines"] for s in line["spans"]}
+        assert colors["Emphasis"] == 0x245B94 and colors["Muted"] == 0x686868
     check_article_language(work, env)
     check_footnotes(work, env)
     test_asset(work / "wide.png", 120, 30)
