@@ -48,6 +48,8 @@
 \input{narticle-style.def}
 \RequirePackage[hidelinks]{hyperref}
 \input{natex-colors.def}
+\DeclareRobustCommand{\alert}[1]{\textcolor{natexAlert}{\bfseries #1}}
+\pdfstringdefDisableCommands{\let\alert\@firstofone}
 \ifnarticle@chinese
   \renewcommand{\figureautorefname}{\figurename}
   \renewcommand{\tableautorefname}{\tablename}

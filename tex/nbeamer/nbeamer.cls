@@ -24,7 +24,7 @@
 \input{natex-colors.def}
 \colorlet{nbeamerMute}{natexMute}
 \colorlet{nbeamerEmphasis}{natexEmphasis}
-\definecolor{nbeamerAlert}{HTML}{A33939}
+\colorlet{nbeamerAlert}{natexAlert}
 \setbeamercolor{alerted text}{fg=nbeamerAlert}
 \setbeamercolor{example text}{fg=black}
 \setbeamercolor{button}{fg=white,bg=black}

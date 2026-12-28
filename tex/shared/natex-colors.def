@@ -1,4 +1,5 @@
 % Shared by classes after loading xcolor and hyperref.
+\definecolor{natexAlert}{HTML}{A33939}
 \definecolor{natexMute}{HTML}{686868}
 \definecolor{natexEmphasis}{HTML}{245B94}
 \DeclareRobustCommand{\nmute}[1]{\textcolor{natexMute}{#1}}

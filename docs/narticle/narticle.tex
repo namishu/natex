@@ -176,7 +176,7 @@
 
 普通正文采用 11\,pt 字号，同一段内相邻两行的基线相距一格。标题、图表和高公式按内容决定高度。观察公式后面的段落，可以看到行距仍是一格，文字基线不一定落在网格线上。
 
-\subsection{选择字体}
+\subsection{字体与文字强调}
 英文和数字默认使用 Latin Modern。中文优先使用霞鹜文楷 Light，粗体使用 Medium。缺少其中任一字重时，默认改用 Fandol 宋体。也可以在文档第一行明确选择字体方案。
 
 \begin{itemize}
@@ -184,6 +184,8 @@
   \item \verb|\documentclass[fontset=fandol]{narticle}| 使用 TeX 发行版中的 Fandol 字体。
   \item \verb|\documentclass[fontset=custom]{narticle}| 由作者在导言区用 \verb|\setCJKmainfont| 等命令指定本机可用的中文字体。
 \end{itemize}
+
+用 \verb|\nemph{主要结论}| 标出\nemph{主要结论}，用 \verb|\alert{注意事项}| 标出\alert{注意事项}，用 \verb|\nmute{数据来源}| 弱化\nmute{数据来源}。这三个命令也适用于 nbeamer。
 
 \subsection{脚注与交叉引用}
 在需要注释的词句后写 \verb|\footnote{补充说明}|。脚注排在正文区底部，页码独占页脚。若删掉脚注后读者就无法理解推导，应当把这段话放回正文。
@@ -193,5 +195,5 @@
 \subsection{核对引用与分页}
 定稿前先删除导言区的 \verb|\natexsetup| 设置，重新编译。检查\autoref{fig:square}、\autoref{tab:areas} 和式~\eqref{eq:ring} 的编号能否跳转到对应位置。如果看到问号，先检查标签拼写是否一致、同一标签是否重复使用，再运行 \verb|latexmk -xelatex main.tex| 更新引用。
 
-通读 PDF，检查跨页段落和页底的小标题。表格太宽时，可缩短表头或把单位移到题注里。图片离首次引用太远时，可把图片环境移到介绍它的段落附近。
+通读 PDF，检查跨页段落、页底的小标题和图表的位置。
 \end{document}
