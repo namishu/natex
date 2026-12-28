@@ -1,11 +1,32 @@
 \let\narticle@normal\normalsize
-\renewcommand{\normalsize}{\narticle@normal\fontsize{11pt}{\natexgrid}\selectfont}
+\renewcommand{\normalsize}{%
+  \narticle@normal\fontsize{11pt}{\natexgrid}\selectfont
+  % Keep TeX's short-line selection and allow modest page-break adjustments.
+  \abovedisplayskip=.5\natex@gridunit plus .125\natex@gridunit minus .25\natex@gridunit
+  \belowdisplayskip=\abovedisplayskip
+  \abovedisplayshortskip=0pt plus .125\natex@gridunit
+  \belowdisplayshortskip=.375\natex@gridunit plus .125\natex@gridunit minus .125\natex@gridunit}
 \normalsize
 \RequirePackage[skip=.5\natex@gridunit,indent=0pt]{parskip}
+\setlength{\tabcolsep}{.375\natexgrid}
+\setlength{\floatsep}{\natexgrid}
 \setlength{\textfloatsep}{\natexgrid}
 \setlength{\intextsep}{\natexgrid}
 \RequirePackage{caption}
-\captionsetup{font=footnotesize,labelsep=period,position=bottom,skip=.5\natexgrid,hypcap=false}
+\DeclareCaptionFont{narticle}{\fontsize{9pt}{.75\natexgrid}\selectfont}
+\captionsetup{font=narticle,labelsep=period,position=bottom,skip=.5\natexgrid,hypcap=false}
+
+% The list used by verbatim already adds parskip above and below the block.
+\newcommand{\narticle@codespacing}{%
+  \setlength{\parskip}{.5\natexgrid}%
+  \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}
+\AddToHook{env/verbatim/begin}{\narticle@codespacing}
+\AddToHook{env/verbatim*/begin}{\narticle@codespacing}
+
+% Preserve article's em-based part/section spacing and dotted-line indents.
+\AddToHook{cmd/l@subsection/before}{%
+  \ifnum\c@tocdepth>1\relax\addvspace{.25\natexgrid}\fi}
+
 \newcommand{\institute}[1]{\gdef\narticle@institute{#1}}
 \author{}
 \institute{}
@@ -33,7 +54,7 @@
   \endgroup
   \vspace{\natexgrid}}
 \renewenvironment{abstract}
-  {\setlength{\parskip}{0pt}\small
+  {\setlength{\parskip}{0pt}\fontsize{10pt}{.75\natexgrid}\selectfont
    {\centering\setlength{\baselineskip}{\natexgrid}\bfseries\abstractname\par}%
    \nobreak\vspace{.5\natexgrid}%
    % Fixed side margins justify full lines. Only the final line has stretch.

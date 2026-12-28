@@ -548,10 +548,31 @@ explains why the sum of the first few odd numbers is a square.
             lines = [pdf.Rect(line["bbox"]) for block in doc[0].get_text("dict")["blocks"]
                      for line in block.get("lines", []) if heading.y1 < line["bbox"][1] < section.y0]
             assert len(lines) >= 2
+            assert abs(lines[1].y0 - lines[0].y0 - 4.5 * 72 / 25.4) < .1
             assert all(abs(line.x0 - 36 * 72 / 25.4) < .5 for line in lines)
             assert all(abs(line.x1 - 174 * 72 / 25.4) < .5 for line in lines[:-1])
             assert lines[-1].x1 < lines[0].x1
             assert len(doc[0].get_links()) >= 4
+
+
+def check_article_spacing(work, env):
+    compile_case(CASES / "article/spacing.tex", work, env)
+    mm = 72 / 25.4
+    with pdf.open(work / "spacing.pdf") as doc:
+        page = doc[0]
+        # Measure baselines, since code and body fonts have different ascenders.
+        spans = [s for b in page.get_text("dict")["blocks"] for line in b["lines"] for s in line["spans"]]
+        # First matches for Alpha and Beta are the entries in the contents.
+        for upper, lower, gap in (("Alpha", "Beta", 7.5), ("Before", "CodeOne", 9),
+                                  ("CodeOne", "CodeTwo", 6), ("CodeTwo", "After", 9),
+                                  ("CaptionStart", "CaptionEnd", 4.5)):
+            y1, y2 = (next(s["origin"][1] for s in spans if word in s["text"]) for word in (upper, lower))
+            assert abs(y2 - y1 - gap * mm) < .15, (upper, lower, y1, y2)
+        # The guide frames must move and resize with the actual text area.
+        edges = [d["rect"] for d in page.get_drawings() if d["rect"].height < .5]
+        for y in (12, 24, 30, 264, 270, 282):
+            assert any(abs(r.y0 / mm - y) < .2 and abs(r.x0 / mm - 18) < .2
+                       and abs(r.x1 / mm - 174) < .2 for r in edges), (y, edges)
 
 
 def check_footnotes(work, env):
@@ -624,6 +645,7 @@ def test(work):
         assert colors["Warning"] == 0xA33939
         assert colors["Emphasis"] == 0x245B94 and colors["Muted"] == 0x686868
     check_article_language(work, env)
+    check_article_spacing(work, env)
     check_footnotes(work, env)
     test_asset(work / "wide.png", 120, 30)
     test_asset(work / "tall.png", 30, 120)

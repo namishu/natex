@@ -1,23 +1,36 @@
-% A4 holds 35 x 49 cells, with 1.5 mm left at either end.
+% Center the whole cells on A4. The remaining paper is split equally.
 \setlength{\natex@gridunit}{6mm}
-\geometry{width=27\natexgrid,height=41\natexgrid,centering,
-  headheight=2\natexgrid,headsep=\natexgrid,footskip=2\natexgrid}
+\ExplSyntaxOn
+\cs_new:Npn \narticle@cells #1
+  { \int_div_truncate:nn { \dim_to_decimal_in_sp:n {#1} }
+                          { \dim_to_decimal_in_sp:n {\natex@gridunit} } }
+\edef\narticle@cols{\narticle@cells\paperwidth}
+\edef\narticle@rows{\narticle@cells\paperheight}
+\ExplSyntaxOff
+\newlength{\narticle@margin}
+\setlength{\narticle@margin}{4\natexgrid}
+\geometry{width=\dimexpr\narticle@cols\natexgrid-2\narticle@margin\relax,
+  height=\dimexpr\narticle@rows\natexgrid-2\narticle@margin\relax,
+  centering,headheight=2\natexgrid,headsep=\natexgrid,footskip=2\natexgrid}
 \raggedbottom
 \AddToHook{shipout/background}{%
   \begingroup
   \setlength{\unitlength}{\natexgrid}%
-  \linethickness{.2pt}%
   \ifnatex@defaultgrid
-    \color{black!15}%
-    \multiput(0,-.25)(1,0){36}{\line(0,-1){49}}%
-    \multiput(0,-.25)(0,-1){50}{\line(1,0){35}}%
+    \color{black!15}\linethickness{.2pt}%
+    \edef\narticle@x{\the\dimexpr(\paperwidth-\narticle@cols\unitlength)/2\relax}%
+    \edef\narticle@y{\the\dimexpr(\narticle@rows\unitlength-\paperheight)/2\relax}%
+    \put(\narticle@x,\narticle@y){%
+      \multiput(0,0)(1,0){\numexpr\narticle@cols+1\relax}{\line(0,-1){\narticle@rows}}%
+      \multiput(0,0)(0,-1){\numexpr\narticle@rows+1\relax}{\line(1,0){\narticle@cols}}}%
   \fi
   \ifnatex@defaultboxes
     \color{black!50}\linethickness{.4pt}%
-    % Rows 1--3, 4--45 and 46--48, offset by the top quarter-cell.
-    \put(4,-3.25){\framebox(27,2){}}%
-    \put(4,-45.25){\framebox(27,41){}}%
-    \put(4,-48.25){\framebox(27,2){}}%
+    % Draw relative to the actual upper left corner of the text area.
+    \put(1in+\hoffset+\oddsidemargin,-1in-\voffset-\topmargin-\headheight-\headsep){%
+      \put(0,\headsep){\framebox(\textwidth,\headheight){}}%
+      \put(0,-\textheight){\framebox(\textwidth,\textheight){}}%
+      \put(0,-\textheight-\footskip-.5\headheight){\framebox(\textwidth,\headheight){}}}%
   \fi
   \endgroup}
 \let\narticle@plain\ps@plain

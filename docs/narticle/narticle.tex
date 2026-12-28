@@ -122,7 +122,7 @@
 \end{tabular}
 \end{verbatim}
 
-列格式两端的竖线画出左右边框，文字与边框之间保留默认的 \verb|\tabcolsep|。把横线上下的额外间距设为零，竖线就能接上横线。在表头下方写 \verb|\midrule|，线宽沿用 \texttt{booktabs} 的默认值。
+列格式两端的竖线画出左右边框，每列两侧各留 \verb|\tabcolsep|，默认为 $3/8$ 格。把横线上下的额外间距设为零，竖线就能接上横线。在表头下方写 \verb|\midrule|，线宽沿用 \texttt{booktabs} 的默认值。
 
 \subsection{从数据提出猜想}
 把第 4 行与\autoref{fig:square} 对照，$25-16=9$ 正好对应图中的 9 个新增方格。再看相邻两行，原边长每增加 1，新增方格数就增加 2。照这个规律，边长从 7 增加到 8 时，应该增加 15 格。怎样说明这一规律对任意正整数都成立？
@@ -175,7 +175,7 @@
 
 一张 A4 纸横排 35 格，竖排 49 格，每格边长 6\,mm。四边各留 4 格后，版心宽 27 格、高 41 格，即 $162\times246$\,mm。纸张高度比网格多出 3\,mm，上下各分得 1.5\,mm，因此左右边距各为 24\,mm，上下边距各为 25.5\,mm。
 
-普通正文采用 11\,pt 字号，同一段内相邻两行的基线相距一格。标题、图表和高公式按内容决定高度。观察公式后面的段落，可以看到行距仍是一格，文字基线不一定落在网格线上。
+正文为 11\,pt，行距 1 格。摘要、题注和脚注行距 $3/4$ 格。代码块前后、图表与题注之间各留半格。独立公式上下通常各留半格，遇短行可缩小。
 
 \subsection{字体与文字强调}
 英文和数字默认使用 Latin Modern。中文优先使用霞鹜文楷 Light，粗体使用 Medium。缺少其中任一字重时，默认改用 Fandol 宋体。也可以在文档第一行明确选择字体方案。
@@ -194,7 +194,7 @@
 在节标题后写 \verb|\label{sec:picture}|，用 \verb|\autoref{sec:picture}| 得到\autoref{sec:picture}。如果只想取编号，可以写 \verb|第~\ref{sec:picture} 节|，得到第~\ref{sec:picture} 节。用 \verb|\pageref{fig:square}| 取图片所在的页码。例如，\autoref{fig:square} 在第~\pageref{fig:square} 页。
 
 \subsection{核对引用与分页}
-定稿前先删除导言区的 \verb|\natexsetup| 设置，重新编译。检查\autoref{fig:square}、\autoref{tab:areas} 和式~\eqref{eq:ring} 的编号能否跳转到对应位置。如果看到问号，先检查标签拼写是否一致、同一标签是否重复使用，再运行 \verb|latexmk -xelatex main.tex| 更新引用。
+定稿前先删除导言区的 \verb|\natexsetup| 设置，重新编译。检查\autoref{fig:square}、\autoref{tab:areas} 和式~\eqref{eq:ring} 的编号能否跳转到对应位置。若出现问号，检查标签有无拼错或重复，再运行 \verb|latexmk -xelatex main.tex| 更新引用。
 
 通读 PDF，检查跨页段落、页底的小标题和图表的位置。
 \end{document}
