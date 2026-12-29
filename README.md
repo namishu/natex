@@ -13,10 +13,6 @@
 
 ## 模板
 
-natex 提供三种 LaTeX 模板，均支持中英文混排，使用 XeLaTeX 编译。每种模板都预设了页面尺寸、字体和版式。在源文件首行用 `\documentclass` 选择模板，例如 `\documentclass{narticle}`。
-
-下表中的 PDF 展示排版效果，TeX 源文件可直接下载修改。编译完整简历示例时，请将照片和源文件放在同一目录。
-
 | 名称 | 简介 | 示例 |
 |---|---|---|
 | `narticle` | A4 单栏文章，适合论文、讲义和技术文档 | [PDF](docs/narticle/narticle.pdf) · [TeX](docs/narticle/narticle.tex) |

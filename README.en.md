@@ -13,10 +13,6 @@
 
 ## Templates
 
-natex is a collection of three LaTeX templates for articles, slides and résumés. Each template sets the page size, fonts and layout and supports Chinese and English in the same document. Select a template on the first line, for example `\documentclass{narticle}`, and compile with XeLaTeX.
-
-Open a PDF to preview the layout or download the TeX source to adapt it. To compile the full résumé example, save the photo in the same folder as the source file.
-
 | Name | Description | Examples |
 |---|---|---|
 | `narticle` | Single-column A4 layout for papers, handouts and technical documents | [PDF](docs/narticle/narticle.pdf) · [TeX](docs/narticle/narticle.tex) |
