@@ -69,7 +69,15 @@ def status(args):
     if manifest.is_file():
         files = package_files(manifest.read_text())
         missing = [file for file in files if not (root / file).is_file()]
-        print("natex: incomplete" if missing else "natex: installed")
+        missing.extend(file for file in WENKAI_FILES if not (root / file).is_file())
+        invalid = []
+        if (root / DOC / "font-sources.toml").is_file():
+            profile = font_profile(root)
+            invalid = [file for file in WENKAI_FILES if file not in missing
+                       and digest(root / file) != profile["files"][file.name]]
+        print("natex: incomplete" if missing or invalid else "natex: installed")
+        for file in invalid:
+            print(f"  Checksum mismatch: {file}")
         for file in missing:
             print(f"  Missing: {file}")
     else:
@@ -130,7 +138,7 @@ def uninstall(args):
         files = [FONT / name for name in managed_fonts(root)]
         if (root / FONT_MANIFEST).exists():
             files.append(FONT_MANIFEST)
-        if not args.fonts_only and (root / MANIFEST).is_file():
+        if (root / MANIFEST).is_file():
             check_paths(root, [MANIFEST])
             files.extend(package_files((root / MANIFEST).read_text()))
         check_paths(root, files)
@@ -145,22 +153,29 @@ def uninstall(args):
                     raise
     finally:
         lock.rmdir()
-    print(f"Removed {'wenkai fonts' if args.fonts_only else 'natex'} from {root}")
+    print(f"Removed natex from {root}")
 
 
-def install_tex_dependencies(manifest):
+def install_tex_dependencies(manifest, install_missing):
     packages = [line.partition("#")[0].strip() for line in manifest.read_text().splitlines()]
     packages = [name for name in packages if name]
     if not packages or not all(re.fullmatch(r"[a-z0-9][a-z0-9.-]*", name) for name in packages):
         raise ValueError("Invalid TeX Live package list")
     if not shutil.which("tlmgr"):
         raise ValueError("Install TeX Live with tlmgr and add its bin directory to PATH first.")
-    installed = subprocess.check_output(
-        ["tlmgr", "info", "--only-installed", "--data", "name"], text=True
-    ).splitlines()
-    missing = [name for name in packages if name not in installed]
-    if missing:
+
+    def missing_packages():
+        installed = set(subprocess.check_output(
+            ["tlmgr", "info", "--only-installed", "--data", "name"], text=True
+        ).splitlines())
+        return [name for name in packages if name not in installed]
+
+    missing = missing_packages()
+    if missing and install_missing:
         subprocess.run(["tlmgr", "install", *missing], check=True)
+        missing = missing_packages()
+    if missing:
+        raise ValueError("Missing TeX Live packages: " + ", ".join(missing))
 
 
 def publish(root, stage, work, files, obsolete=()):
@@ -188,19 +203,21 @@ def publish(root, stage, work, files, obsolete=()):
         raise
 
 
-def warn_fonts(error):
-    print(f"natex: warning: WenKai setup failed: {error}. "
-          "The template can use Fandol. Run 'natex install' to retry.", file=sys.stderr)
+def font_profile(root):
+    profile = tomllib.loads((root / DOC / "font-sources.toml").read_text())["wenkai"]
+    files = profile["files"]
+    if (not isinstance(files, dict) or set(files) != set(WENKAI_NAMES) or
+            not all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v) for v in files.values())):
+        raise ValueError("Expected checksums for both WenKai weights")
+    return profile
 
 
 def prepare_fonts(root, stage):
     files = []
     owned = managed_fonts(root)
-    profile = tomllib.loads((stage / DOC / "font-sources.toml").read_text())["wenkai"]
+    profile = font_profile(stage)
     check_paths(root, WENKAI_FILES)
     for name, expected in profile["files"].items():
-        if name not in WENKAI_NAMES:
-            raise ValueError(f"Invalid font name: {name}")
         file = FONT / name
         if (root / file).is_file():
             if (owned.get(name) or digest(root / file)) == expected:
@@ -221,8 +238,10 @@ def prepare_fonts(root, stage):
 
 
 def install(args):
-    if args.with_deps and not shutil.which("kpsewhich"):
+    if not all(shutil.which(tool) for tool in ("kpsewhich", "xelatex")):
         raise ValueError("Installation failed: install TeX Live and add its bin directory to PATH first.")
+    if "TeX Live 2026" not in subprocess.check_output(["xelatex", "--version"], text=True, errors="replace"):
+        raise ValueError("TeX Live 2026 is required.")
     root = texmf_root(args)
     legacy = root / "tex/latex/nbeamer/nbeamer.cls"
     if legacy.exists():
@@ -264,46 +283,26 @@ def install(args):
             for file in files:
                 if file not in owned and (root / file).exists():
                     raise ValueError(f"Refusing to overwrite unmanaged file: {file}")
-            if args.with_deps:
-                try:
-                    print("Checking TeX Live dependencies...", flush=True)
-                    install_tex_dependencies(stage / TEX_REQUIREMENTS)
-                except (ValueError, OSError, subprocess.CalledProcessError) as error:
-                    raise ValueError(f"Installation failed during dependency setup: {error}") from error
-            fonts_ready = False
-            font_files = None
-            if args.fonts:
-                try:
-                    font_files = prepare_fonts(root, stage)
-                except (OSError, HTTPException, ValueError, KeyError) as error:
-                    warn_fonts(error)
+            print("Checking TeX Live dependencies...", flush=True)
+            install_tex_dependencies(stage / TEX_REQUIREMENTS, args.with_deps)
+            if not shutil.which("latexmk"):
+                raise ValueError("Missing latexmk executable")
+            font_files = prepare_fonts(root, stage)
             print("Installing template and extensions...", flush=True)
-            publish(root, stage, work, files, owned.difference(files))
-            if font_files is not None:
-                try:
-                    publish(root, stage, work, font_files)
-                    fonts_ready = True
-                except OSError as error:
-                    warn_fonts(error)
+            publish(root, stage, work, files + font_files, owned.difference(files))
         finally:
             lock.rmdir()
     print(f"Installed natex in {root}\nClasses and extensions: {root / TEX}\nDocumentation: {root / DOC}")
-    if fonts_ready:
-        print(f"WenKai fonts: {root / FONT}")
+    print(f"WenKai fonts: {root / FONT}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="command", required=True)
-    for name, flag in [("install", "--with-fonts"), ("update", "--fonts")]:
+    for name in ("install", "update"):
         action = actions.add_parser(name)
-        fonts = action.add_mutually_exclusive_group()
-        fonts.add_argument(flag, dest="fonts", action="store_true", help="Check and install WenKai fonts")
-        fonts.add_argument("--no-fonts", dest="fonts", action="store_false")
-        deps = action.add_mutually_exclusive_group()
-        deps.add_argument("--with-deps", action="store_true", help="Check and install missing TeX Live packages")
-        deps.add_argument("--no-deps", dest="with_deps", action="store_false")
-        action.set_defaults(fonts=name == "install", with_deps=name == "install")
+        action.add_argument("--no-deps", dest="with_deps", action="store_false",
+                            help="Check TeX packages without installing missing dependencies")
         action.add_argument("--repo", default=DEFAULT_REPO)
         source = action.add_mutually_exclusive_group()
         source.add_argument("--version", help="GitHub release tag (default: latest)")
@@ -312,7 +311,6 @@ def main():
     info = actions.add_parser("status", help="Show installation paths and TeX file lookup results")
     info.add_argument("--texmfhome", type=Path, help="Inspect a custom installation directory")
     removal = actions.add_parser("uninstall")
-    removal.add_argument("--fonts-only", action="store_true", help="Remove only the wenkai font files")
     removal.add_argument("--texmfhome", type=Path)
     try:
         args = parser.parse_args()
@@ -322,7 +320,7 @@ def main():
             uninstall(args)
         else:
             install(args)
-    except (OSError, ValueError, KeyError, BadZipFile, subprocess.CalledProcessError) as error:
+    except (OSError, HTTPException, ValueError, KeyError, BadZipFile, subprocess.CalledProcessError) as error:
         parser.exit(1, f"natex: {error}\n")
 
 

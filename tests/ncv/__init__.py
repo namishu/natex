@@ -210,7 +210,7 @@ def check_skills(work, env):
 
 def check_english(work, env):
     source = work / "english.tex"
-    source.write_text(r"""\documentclass[language=en,fontset=fandol]{ncv}
+    source.write_text(r"""\documentclass[language=en]{ncv}
 \natexsetup{grid=true,boxes=true}
 \begin{document}
 \begin{profile}
@@ -462,7 +462,7 @@ def check_centering(work, env):
     source = work / "profile-baselines.tex"
     rows = []
     for name, role, email in [("初夏", "设计师", "alpha"), ("Gregory", "Typography", "gyp")]:
-        source.write_text(rf"""\documentclass[fontset=fandol]{{ncv}}
+        source.write_text(rf"""\documentclass{{ncv}}
 \begin{{document}}
 \begin{{profile}}\name{{{name}}}\role{{{role}}}\email{{{email}@example.com}}\end{{profile}}
 \end{{document}}

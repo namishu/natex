@@ -194,13 +194,9 @@ latexmk -xelatex main.tex
 例如，\verb|\autoref{fig:square}| 中的“图”会变成“Figure”。要恢复中文，去掉 \verb|language=en| 或改成 \verb|language=zh|。
 
 \subsection{中文字体}
-中文优先使用霞鹜文楷，缺少所需字重时改用 Fandol 宋体。要直接使用宋体，在文档类选项中指定 \verb|fontset=fandol|。多个选项用逗号分隔，如 \verb|language=en,fontset=fandol|。
+中文正文、无衬线和等宽字体均使用霞鹜文楷。常规文字使用 Light，粗体使用 Medium。安装器会检查两个字重。缺少任一字重时，编译会报错，请重新运行安装命令。
 
-自定义中文字体时，将源文件首行替换为以下两行。示例中的常规字体和粗体可替换为本机已安装的字体。
-\begin{verbatim}
-\documentclass[fontset=custom]{narticle}
-\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
-\end{verbatim}
+如果文章使用旧版模板，请删除文档类选项中的 \verb|fontset| 设置。语言选项仍可单独使用。
 
 \subsection{页面布局}
 首页不显示页眉，页码默认居中。要从第二页起在左上角显示文章标题，并把所有页码移到右下角，在导言区写

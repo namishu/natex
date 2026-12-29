@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import importlib
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,11 @@ def run_suite(name, output, package):
         (work / "failure.log").write_text(detail)
     else:
         detail = None
+    finally:
+        # Do not retain the 52 MB of cached font copies for each suite.
+        fonts = work / "texmf/fonts/truetype/natex"
+        if name != "installer" and fonts.exists():
+            shutil.rmtree(fonts)
     return name, time.monotonic() - start, detail
 
 

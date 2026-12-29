@@ -6,11 +6,11 @@ from support.compile import compile_case
 def check_article_language(work, env):
     for option, labels in [
         ("", ("摘要", "图1", "表1", "目录", "参考文献")),
-        (",language=zh", ("摘要", "图1", "表1", "目录", "参考文献")),
-        (",language=en", ("Abstract", "Figure1", "Table1", "Contents", "References")),
+        ("language=zh", ("摘要", "图1", "表1", "目录", "参考文献")),
+        ("language=en", ("Abstract", "Figure1", "Table1", "Contents", "References")),
     ]:
         source = work / f"language-{option[-2:] or 'default'}.tex"
-        source.write_text(r"\documentclass[fontset=fandol" + option + r"""]{narticle}
+        source.write_text(r"\documentclass[" + option + r"""]{narticle}
 \renewcommand{\indexname}{Custom}
 \title{Title}
 \author{Author\thanks{Author note} \and Coauthor\\Collaborator}
@@ -33,7 +33,7 @@ explains why the sum of the first few odd numbers is a square.
         compile_case(source, work, env, passes=2)
         with pdf.open(source.with_suffix(".pdf")) as doc:
             text = "".join("".join(page.get_text().split()) for page in doc)
-            refs = "Figure1,Table1,Equation1,section1" if option == ",language=en" else "图1,表1,公式1,章节1"
+            refs = "Figure1,Table1,Equation1,section1" if option == "language=en" else "图1,表1,公式1,章节1"
             assert all(label in text for label in (*labels, "Custom", refs)), (option, text)
             assert labels[1] + ".A" in text and labels[2] + ".B" in text
             assert "Coauthor" in text and "Authornote" in text

@@ -1,9 +1,10 @@
-\newcommand{\natex@installedfonts}{%
-  \IfFontExistsTF{LXGWWenKai-Light.ttf}
-    {\IfFontExistsTF{LXGWWenKai-Medium.ttf}{\natex@wenkai{}}{\natex@fontset@fandol}}
-    {\natex@fontset@fandol}}
-\newcommand{\natex@fontset@auto}{%
-  \IfFileExists{fonts/LXGWWenKai-Light.ttf}
-    {\IfFileExists{fonts/LXGWWenKai-Medium.ttf}
-      {\natex@wenkai{Path=fonts/,}}{\natex@installedfonts}}
-    {\natex@installedfonts}}
+\xeCJKsetup{AutoFallBack=false}
+\newcommand{\natex@requirefont}[1]{%
+  \IfFontExistsTF{#1}{}{%
+    \PackageError{natex}{Required font #1 missing}{Run the natex installer to install both WenKai weights.}}}
+\natex@requirefont{LXGWWenKai-Light.ttf}
+\natex@requirefont{LXGWWenKai-Medium.ttf}
+\setCJKmainfont{LXGWWenKai-Light.ttf}[BoldFont=LXGWWenKai-Medium.ttf,AutoFakeSlant=.18]
+\setCJKsansfont{LXGWWenKai-Light.ttf}[BoldFont=LXGWWenKai-Medium.ttf]
+\setCJKmonofont{LXGWWenKai-Light.ttf}[BoldFont=LXGWWenKai-Medium.ttf]
+\endinput
