@@ -1,6 +1,6 @@
 <h1 align="center">natex</h1>
 
-<p align="center">面向中英文写作与演讲的极简 LaTeX 模板。</p>
+<p align="center">用于排版中英文文章、幻灯片和简历的极简 LaTeX 模板。</p>
 
 <p align="center">
   <a href="https://namishu.com"><img src="https://img.shields.io/badge/Namishu-Typesetting-000000?style=flat" alt="Namishu 排版项目"></a>
@@ -17,9 +17,7 @@
 |---|---|---|
 | `narticle` | A4 单栏文章，适合论文、讲义和技术文档 | [PDF](docs/narticle/narticle.pdf) · [TeX](docs/narticle/narticle.tex) |
 | `nbeamer` | 16∶9 幻灯片，适合教学、演讲和学术报告 | [PDF](docs/nbeamer/nbeamer.pdf) · [TeX](docs/nbeamer/nbeamer.tex) |
-| `ncv` | A4 中英文简历，分节标题配横线，经历按单栏排列 | [PDF](docs/ncv/ncv.pdf) · [TeX](docs/ncv/ncv.tex) · [PNG](docs/ncv/chuxia.png) |
-
-natex 的整体版本由 Git 发布标签决定。各文档类在自己的 `\ProvidesClass` 中独立维护版本号，编译日志的 `Document Class` 行会显示所用版本。
+| `ncv` | A4 单栏简历，按栏目列出教育背景、工作经历和项目经历 | [PDF](docs/ncv/ncv.pdf) · [TeX](docs/ncv/ncv.tex) · [照片](docs/ncv/chuxia.png) |
 
 ### 幻灯片扩展
 
@@ -47,15 +45,9 @@ python3 natex install
 py -3 natex install
 ```
 
-一次安装即可获得全部模板和扩展。安装器会自动补齐所需的 TeX 宏包，并下载霞鹜文楷字体。
-
-从旧版升级时，请先下载新版安装器，再用它执行 `install`。旧安装器执行 `update` 时仍使用旧的文件处理逻辑。若新版提示模板文件重名，请先将自己的文件移到安装目录之外，再重试。
-
-卸载时只删除安装器记录且内容未变的字体。自行安装的字体和旧版未记录归属的字体会保留。
-
 ## 快速开始
 
-使用 XeLaTeX，选择适合你的文档类。
+任选一个示例，以 UTF-8 编码保存为 `main.tex`。在文件所在目录运行 `xelatex main.tex`，生成 `main.pdf`。
 
 ### 写文章
 
@@ -94,6 +86,24 @@ py -3 natex install
 \begin{frame}{引言}
   你好，世界！
 \end{frame}
+
+\end{document}
+```
+
+### 写简历
+
+```latex
+\documentclass{ncv}
+
+\begin{document}
+
+\begin{profile}
+  \name{张三}
+  \email{zhangsan@example.com}
+\end{profile}
+
+\section{教育背景}
+\entry{title={浙江大学}, subtitle={数学学士}, date={2020 -- 2024}}
 
 \end{document}
 ```
