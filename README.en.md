@@ -1,6 +1,6 @@
 <h1 align="center">natex</h1>
 
-<p align="center">Minimalist LaTeX templates for writing and presenting in Chinese and English.</p>
+<p align="center">Minimalist LaTeX templates for articles, slides and résumés in Chinese and English.</p>
 
 <p align="center">
   <a href="https://namishu.com"><img src="https://img.shields.io/badge/Namishu-Typesetting-000000?style=flat" alt="Namishu Typesetting"></a>
@@ -13,15 +13,19 @@
 
 ## Templates
 
+natex is a collection of three LaTeX templates for articles, slides and résumés. Each template sets the page size, fonts and layout and supports Chinese and English in the same document. Select a template on the first line, for example `\documentclass{narticle}`, and compile with XeLaTeX.
+
+Open a PDF to preview the layout or download the TeX source to adapt it. To compile the full résumé example, save the photo in the same folder as the source file.
+
 | Name | Description | Examples |
 |---|---|---|
 | `narticle` | Single-column A4 layout for papers, handouts and technical documents | [PDF](docs/narticle/narticle.pdf) · [TeX](docs/narticle/narticle.tex) |
 | `nbeamer` | 16:9 slides for lectures, talks and research presentations | [PDF](docs/nbeamer/nbeamer.pdf) · [TeX](docs/nbeamer/nbeamer.tex) |
-| `ncv` | A4 CV with single-column entries and horizontal section dividers | [PDF](docs/ncv/ncv.pdf) · [TeX](docs/ncv/ncv.tex) · [PNG](docs/ncv/chuxia.png) |
-
-The Git release tag sets the overall natex version. Each class maintains its own version in `\ProvidesClass`. See the `Document Class` line in the compilation log for the version in use.
+| `ncv` | Single-column A4 résumé for education, work experience and projects, with an optional photo | [PDF](docs/ncv/ncv.pdf) · [TeX](docs/ncv/ncv.tex) · [Photo](docs/ncv/chuxia.png) |
 
 ### Slide extensions
+
+Add `\usepackage{nbeamer-code}` or `\usepackage{nbeamer-images}` after `\documentclass{nbeamer}`. Both extensions can be used together.
 
 | Name | Description | Examples |
 |---|---|---|
@@ -55,9 +59,11 @@ Uninstall removes only fonts that the installer recorded and that remain unchang
 
 ## Quick start
 
-Choose a document class and use XeLaTeX for either example.
+Save any example below as `main.tex` in UTF-8. Run `xelatex main.tex` in the same folder to generate `main.pdf`.
 
 ### Write an article
+
+Use `\maketitle` to display the title, author and date. Start each section with `\section`.
 
 ```latex
 \documentclass[language=en]{narticle}
@@ -79,6 +85,8 @@ Hello, world!
 
 ### Create slides
 
+Use one `frame` per slide. This example creates a title slide and a content slide.
+
 ```latex
 \documentclass{nbeamer}
 
@@ -94,6 +102,26 @@ Hello, world!
 \begin{frame}{Introduction}
   Hello, world!
 \end{frame}
+
+\end{document}
+```
+
+### Write a résumé
+
+Use `profile` for contact details, `\section` for headings and `\entry` for each qualification or position.
+
+```latex
+\documentclass[language=en]{ncv}
+
+\begin{document}
+
+\begin{profile}
+  \name{Alex Chen}
+  \email{alex@example.com}
+\end{profile}
+
+\section{Education}
+\entry{title={Zhejiang University}, subtitle={BSc in Mathematics}, date={2020 -- 2024}}
 
 \end{document}
 ```
