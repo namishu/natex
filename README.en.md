@@ -45,12 +45,6 @@ python3 natex install
 py -3 natex install
 ```
 
-One installation includes all three templates and both extensions. The installer adds any missing TeX packages and downloads LXGW WenKai.
-
-When upgrading from an older release, download the new installer and run `install` with it. Running `update` with the old installer uses its original file handling rules. If the new installer reports a template filename conflict, move your own file outside the installation directory and retry.
-
-Uninstall removes only fonts that the installer recorded and that remain unchanged. It preserves personal fonts and fonts from older installations without ownership records.
-
 ## Quick start
 
 Save any example below as `main.tex` in UTF-8. Run `xelatex main.tex` in the same folder to generate `main.pdf`.
@@ -79,7 +73,7 @@ Hello, world!
 
 ### Create slides
 
-Use one `frame` per slide. This example creates a title slide and a content slide.
+Use one `frame` per slide.
 
 ```latex
 \documentclass{nbeamer}
