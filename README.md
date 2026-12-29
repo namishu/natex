@@ -51,8 +51,6 @@ py -3 natex install
 
 ### 写文章
 
-用 `\maketitle` 显示标题、作者和日期，用 `\section` 划分章节。
-
 ```latex
 \documentclass{narticle}
 
@@ -72,8 +70,6 @@ py -3 natex install
 ```
 
 ### 做幻灯片
-
-每个 `frame` 对应一张幻灯片。
 
 ```latex
 \documentclass{nbeamer}
@@ -95,8 +91,6 @@ py -3 natex install
 ```
 
 ### 写简历
-
-在 `profile` 中填写个人信息，照片可选。用 `\section` 划分栏目，用 `\entry` 添加经历。
 
 ```latex
 \documentclass{ncv}

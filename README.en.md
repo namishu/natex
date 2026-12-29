@@ -51,8 +51,6 @@ Save any example below as `main.tex` in UTF-8. Run `xelatex main.tex` in the sam
 
 ### Write an article
 
-Use `\maketitle` to display the title, author and date. Start each section with `\section`.
-
 ```latex
 \documentclass[language=en]{narticle}
 
@@ -72,8 +70,6 @@ Hello, world!
 ```
 
 ### Create slides
-
-Use one `frame` per slide.
 
 ```latex
 \documentclass{nbeamer}
@@ -95,8 +91,6 @@ Use one `frame` per slide.
 ```
 
 ### Write a résumé
-
-Use `profile` for contact details, `\section` for headings and `\entry` for each qualification or position.
 
 ```latex
 \documentclass[language=en]{ncv}
