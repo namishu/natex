@@ -3,6 +3,7 @@
 import argparse
 import errno
 import hashlib
+import json
 import os
 import re
 from pathlib import Path
@@ -21,9 +22,11 @@ DOC = Path("doc/latex/natex")
 FONT = Path("fonts/truetype/natex")
 TEX = Path("tex/latex/natex")
 MANIFEST = DOC / "files.txt"
+FONT_MANIFEST = FONT / ".natex-fonts.json"
 PACKAGE_FILES = [DOC / n for n in ("README.md", "font-sources.toml", "OFL.txt", "LICENSE")]
 TEX_REQUIREMENTS = DOC / "texlive-requirements.txt"
-WENKAI_FILES = [FONT / f"LXGWWenKai-{weight}.ttf" for weight in ("Light", "Medium")]
+WENKAI_NAMES = ("LXGWWenKai-Light.ttf", "LXGWWenKai-Medium.ttf")
+WENKAI_FILES = [FONT / name for name in WENKAI_NAMES]
 
 
 def digest(path):
@@ -49,7 +52,7 @@ def texmf_root(args):
 
 def package_files(manifest):
     names = manifest.splitlines()
-    if not {"narticle.cls", "nbeamer.cls"}.issubset(names) or not all(
+    if len(names) != len(set(names)) or not {"narticle.cls", "nbeamer.cls"}.issubset(names) or not all(
         re.fullmatch(r"n[a-z0-9-]+\.(cls|def|sty)", name) for name in names
     ):
         raise ValueError("Invalid natex file list")
@@ -81,12 +84,39 @@ def status(args):
         print("TeX lookup unavailable (kpsewhich not found)")
         return
     print("TeX lookup from the current directory:")
-    for file in [TEX / "narticle.cls", TEX / "nbeamer.cls", *WENKAI_FILES]:
+    for file in [TEX / "narticle.cls", TEX / "nbeamer.cls", TEX / "ncv.cls", *WENKAI_FILES]:
         result = subprocess.run([lookup, file.name], stdout=subprocess.PIPE, text=True)
         if result.returncode not in (0, 1):
             result.check_returncode()
         path = result.stdout.strip()
         print(f"  {file.name}: {Path(path).resolve() if path else 'not found'}")
+
+
+def check_paths(root, files):
+    for file in files:
+        path = root / file
+        if path.is_symlink() or path.parent.resolve() != path.parent:
+            raise ValueError(f"Refusing redirected installation path: {file}")
+        if path.exists() and not path.is_file():
+            raise ValueError(f"Expected a regular file: {file}")
+
+
+def managed_fonts(root):
+    # Older installations have no ownership record. Never infer it from a filename.
+    check_paths(root, [FONT_MANIFEST])
+    record = root / FONT_MANIFEST
+    if not record.exists():
+        return {}
+    entries = json.loads(record.read_text(encoding="utf-8"))
+    if not isinstance(entries, dict) or any(
+        name not in WENKAI_NAMES
+        or not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value)
+        for name, value in entries.items()
+    ):
+        raise ValueError("Invalid natex font ownership record")
+    check_paths(root, [FONT / name for name in entries])
+    return {name: value for name, value in entries.items()
+            if (root / FONT / name).is_file() and digest(root / FONT / name) == value}
 
 
 def uninstall(args):
@@ -97,13 +127,14 @@ def uninstall(args):
     lock = root / ".natex-install.lock"
     lock.mkdir()
     try:
-        files = WENKAI_FILES.copy()
+        files = [FONT / name for name in managed_fonts(root)]
+        if (root / FONT_MANIFEST).exists():
+            files.append(FONT_MANIFEST)
         if not args.fonts_only and (root / MANIFEST).is_file():
+            check_paths(root, [MANIFEST])
             files.extend(package_files((root / MANIFEST).read_text()))
+        check_paths(root, files)
         directories = {file.parent for file in files}
-        for directory in directories:
-            if (root / directory).resolve() != root / directory:
-                raise ValueError(f"Refusing to remove files through a redirected directory: {directory}")
         for file in files:
             (root / file).unlink(missing_ok=True)
         for directory in directories:
@@ -164,19 +195,28 @@ def warn_fonts(error):
 
 def prepare_fonts(root, stage):
     files = []
+    owned = managed_fonts(root)
     profile = tomllib.loads((stage / DOC / "font-sources.toml").read_text())["wenkai"]
+    check_paths(root, WENKAI_FILES)
     for name, expected in profile["files"].items():
-        if Path(name).name != name or not name.endswith(".ttf"):
+        if name not in WENKAI_NAMES:
             raise ValueError(f"Invalid font name: {name}")
         file = FONT / name
-        if (root / file).is_file() and digest(root / file) == expected:
-            continue
+        if (root / file).is_file():
+            if (owned.get(name) or digest(root / file)) == expected:
+                continue
+            if name not in owned:
+                raise ValueError(f"Refusing to overwrite unmanaged font: {file}")
         target = stage / file
         target.parent.mkdir(parents=True, exist_ok=True)
         print(f"Downloading font {name}...", flush=True)
         download(profile["base_url"] + name, target)
         verified(target, expected)
         files.append(file)
+        owned[name] = expected
+    if files:
+        (stage / FONT_MANIFEST).write_text(json.dumps(owned, sort_keys=True), encoding="utf-8")
+        files.append(FONT_MANIFEST)
     return files
 
 
@@ -214,15 +254,22 @@ def install(args):
                 target = stage / file
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(bundle.read(file.as_posix()))
-        if args.with_deps:
-            try:
-                print("Checking TeX Live dependencies...", flush=True)
-                install_tex_dependencies(stage / TEX_REQUIREMENTS)
-            except (ValueError, OSError, subprocess.CalledProcessError) as error:
-                raise ValueError(f"Installation failed during dependency setup: {error}") from error
         lock = root / ".natex-install.lock"
         lock.mkdir()
         try:
+            check_paths(root, [MANIFEST])
+            previous = root / MANIFEST
+            owned = set(package_files(previous.read_text())) if previous.is_file() else set()
+            check_paths(root, owned.union(files))
+            for file in files:
+                if file not in owned and (root / file).exists():
+                    raise ValueError(f"Refusing to overwrite unmanaged file: {file}")
+            if args.with_deps:
+                try:
+                    print("Checking TeX Live dependencies...", flush=True)
+                    install_tex_dependencies(stage / TEX_REQUIREMENTS)
+                except (ValueError, OSError, subprocess.CalledProcessError) as error:
+                    raise ValueError(f"Installation failed during dependency setup: {error}") from error
             fonts_ready = False
             font_files = None
             if args.fonts:
@@ -231,9 +278,7 @@ def install(args):
                 except (OSError, HTTPException, ValueError, KeyError) as error:
                     warn_fonts(error)
             print("Installing template and extensions...", flush=True)
-            previous = root / MANIFEST
-            obsolete = set(package_files(previous.read_text())) - set(files) if previous.is_file() else set()
-            publish(root, stage, work, files, obsolete)
+            publish(root, stage, work, files, owned.difference(files))
             if font_files is not None:
                 try:
                     publish(root, stage, work, font_files)

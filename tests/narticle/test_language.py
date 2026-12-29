@@ -30,7 +30,7 @@ explains why the sum of the first few odd numbers is a square.
 \contentsname\quad\refname\quad\indexname
 \end{document}
 """)
-        compile_case(source, work, env)
+        compile_case(source, work, env, passes=2)
         with pdf.open(source.with_suffix(".pdf")) as doc:
             text = "".join("".join(page.get_text().split()) for page in doc)
             refs = "Figure1,Table1,Equation1,section1" if option == ",language=en" else "图1,表1,公式1,章节1"

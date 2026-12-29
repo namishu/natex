@@ -1,0 +1,108 @@
+\documentclass{ncv}
+% 排版调试时取消下一行的注释，显示网格和边框。
+% \natexsetup{grid=true,boxes=true}
+
+\begin{document}
+
+\begin{profile}
+  \name{初夏 Chu Xia}
+  \role{产品设计师@Namishu Research Lab}
+  \location{杭州}
+  \photo{chuxia.png}
+
+  \email{hello@namishu.com}
+  \phone{137 0000 0000}
+  \\ % 让网址另起一行。删去这一行，联系方式会按剩余宽度自动换行。
+  \link{https://namishu.com/chuxia}
+  \link{https://github.com/namishu}
+\end{profile}
+
+\section{工作经历}
+\entry{
+  title={纳米树研究室},
+  subtitle={产品设计师},
+  date={2024.09 -- 至今},
+  location={杭州}
+}
+\begin{itemize}
+  \item 负责纳米树网站的交互设计与前端开发，统一网站、命令行和教学助手中的术语与操作提示。
+  \item 维护共享组件库，统一按钮、表单和弹窗的交互方式，用脚本排查重复实现的控件。
+  \item 设计交互式知识树。读者选中一篇讲义，就能看到哪些内容需要先学，接下来可以读什么。
+  \item 设计命令行登录授权页，方便用户在授权前核对设备、账号和权限，授权失败后按提示重试。
+\end{itemize}
+
+\entry{
+  title={Royal College of Art},
+  subtitle={Teaching Assistant},
+  date={2024.01 -- 2024.06},
+  location={伦敦}
+}
+\begin{itemize}
+  \item 照片建议使用宽高比为 3:4 的竖图，支持 PNG、JPEG（.jpg 或 .jpeg）和 PDF 格式。
+  \item 比例不符时，模板会等比缩放并自动裁剪。偏宽时从左右两侧等量裁剪，偏高时只裁底部。
+\end{itemize}
+
+\section{代表项目}
+\entry{
+  title={\LaTeX 中英文排版模板},
+  subtitle={\texttt{natex}},
+  date={2026}
+}
+\begin{itemize}
+  \item 为 \texttt{natex} 设计简历模块 \texttt{ncv}。在文件开头写入 \verb|\documentclass{ncv}| 即可使用该模板。
+  \item 模板提供三个颜色命令，\verb|\nemph| 对应\nemph{强调色}，\verb|\alert| 对应\alert{警告色}，\verb|\nmute| 对应\nmute{辅助色}。
+  \item 专业和学位用英文逗号隔开，\verb|subtitle={视觉传达设计, 学士}| 会排成「视觉传达设计\makebox[\natexgrid]{\nmute{\textperiodcentered}}学士」。
+  \item 列举技能时也用英文逗号，\verb|\cvitem{前端开发}{HTML, CSS}| 会排成「\textbf{前端开发}\hspace{\natexgrid}HTML\makebox[\natexgrid]{\nmute{\textperiodcentered}}CSS」。
+\end{itemize}
+
+\entry{
+  title={纳米树网站},
+  subtitle={\texttt{namishu.com/design/}},
+  date={2025}
+}
+\begin{itemize}
+  \item 在「设计」页直接展示网站使用的组件，读者可以点击按钮、展开菜单，体验交互细节。
+  \item 将规范分为「基础」「组件」「模式」三组，分别介绍视觉规则、常用控件和典型交互流程。
+  \item 用讲义标题和正文示范字号与字重的搭配。调整窗口宽度时，示例旁的字号会同步更新。
+\end{itemize}
+
+\section{教育经历}
+\entry{
+  title={Royal College of Art},
+  subtitle={Service Design, MA},
+  date={2023 -- 2024},
+  location={伦敦}
+}
+
+\entry{
+  title={中国美术学院},
+  subtitle={视觉传达设计, 学士},
+  date={2017 -- 2021},
+  location={杭州}
+}
+
+\section{专业技能}
+% 如果某一项本身含有英文逗号，用花括号把整项括起来，例如 {Boston, MA}。
+\cvitem{设计方法}{用户访谈, 交互原型, 可用性测试}
+\cvitem{设计工具}{Figma, Illustrator, InDesign}
+\cvitem{前端开发}{HTML, CSS, TypeScript}
+
+\section{论文专利}
+\begin{publications}
+  \item
+    \author{\nemph{Chu Xia}}
+    \title{Effects of Marginal Cues on Reading Resumption After Footnote Consultation}
+    \source{\textit{Journal of Reading Interface Design}, 8(2),~113--129~(2026)}
+
+  \item
+    \author{\nemph{Chu Xia}, Shu He, Yuan Shan}
+    \title{Inline Previews and Cross-Reference Navigation in Digital Mathematics Textbooks}
+    \source{\textit{Transactions on Interactive Typography}, 12(4),~287--305~(2025)}
+
+  \item
+    \author{伯牙、远山、\nemph{初夏}}
+    \title{一种基于段落锚点与行内偏移量的跨设备阅读位置恢复方法}
+    \source{\mbox{中国发明专利，2025}}
+\end{publications}
+
+\end{document}

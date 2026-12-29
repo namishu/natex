@@ -71,7 +71,7 @@ def check_fonts(work, env):
     def check_font(expected, text):
         source = work / f"font-{expected}.tex"
         source.write_text(text)
-        compile_case(source, work, env, passes=1)
+        compile_case(source, work, env)
         with pdf.open(source.with_suffix(".pdf")) as doc:
             spans = [s for block in doc[0].get_text("dict")["blocks"]
                      for line in block["lines"] for s in line["spans"] if "字体" in s["text"]]

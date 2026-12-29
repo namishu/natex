@@ -1,0 +1,14 @@
+\input{natex-fonts.def}
+\newcommand{\natex@wenkai}[1]{%
+  \setCJKmainfont{LXGWWenKai-Light.ttf}[#1BoldFont=LXGWWenKai-Medium.ttf,AutoFakeSlant=.18]%
+  \xeCJKsetup{AutoFallBack=true}%
+  \setCJKfallbackfamilyfont{\CJKrmdefault}[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}
+\newcommand{\natex@fontset@fandol}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]}
+\newcommand{\natex@fontset@custom}{}
+\def\natex@custom{custom}
+\ifx\natex@fontset\natex@custom\else
+  \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+  \setCJKmonofont{FandolFang-Regular.otf}
+\fi
+\csname natex@fontset@\natex@fontset\endcsname

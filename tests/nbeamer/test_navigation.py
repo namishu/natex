@@ -58,7 +58,7 @@ def check_truncation(work, env):
         ("caption-width.tex", {"Image caption 1": 2}, (12.5, 5)),
     ):
         source = CASES / fixture
-        log = compile_case(source, work, env)
+        log = compile_case(source, work, env, passes=2)
         assert log.count("exceeds its line width") == sum(warnings.values()), log
         if fixture == "title-width.tex":
             assert log.count("Frame subtitle ignored") == 2

@@ -1,0 +1,49 @@
+% Center 29 x 43 cells on A4.
+\setlength{\natex@gridunit}{6mm}
+\geometry{width=29\natexgrid,height=43\natexgrid,centering,noheadfoot}
+\newcommand{\ncv@profilegap}{\natexgrid}
+\newcommand{\ncv@sectiongap}{\natexgrid}
+\newcommand{\ncv@sectionheight}{1.5\natexgrid}
+\newcommand{\ncv@entrygap}{.5\natexgrid}
+% Only a profile at the top of a page reduces that page's body frame.
+\newdimen\ncv@bodyoffset
+\newcommand{\ncv@markprofile}[1]{%
+  \global\ncv@bodyoffset=\dimexpr#1+\ncv@profilegap\relax
+  \AddToHookNext{shipout/after}{\global\ncv@bodyoffset=\z@}}
+\pagestyle{empty}
+\raggedbottom
+\ExplSyntaxOn
+\cs_new_eq:NN \ncv@bp \dim_to_decimal_in_bp:n
+\ExplSyntaxOff
+\AddToHook{shipout/background}{%
+  \begingroup
+  % Same region coordinates as narticle, with no header or footer.
+  \special{pdf:put @thispage << /NCVLayout [
+    \ncv@bp{1in+\hoffset+\oddsidemargin}
+    \ncv@bp{\textwidth}
+    \ncv@bp{1in+\voffset+\topmargin} 0 0 \ncv@bp{\textheight} 0] >>}%
+  \special{pdf:code /NArticleGuides BMC}%
+  \setlength{\unitlength}{\natexgrid}%
+  \ifnatex@defaultgrid
+    \color{black!15}\linethickness{.2pt}%
+    \edef\ncv@y{\the\dimexpr(49\unitlength-\paperheight)/2\relax}\put(0,\ncv@y){%
+      \multiput(0,0)(1,0){36}{\line(0,-1){49}}%
+      \multiput(0,0)(0,-1){50}{\line(1,0){35}}}%
+  \fi
+  \ifnatex@defaultboxes
+    \color{black!50}\linethickness{.4pt}%
+    \put(1in+\hoffset+\oddsidemargin,-1in-\voffset-\topmargin-\textheight){%
+      \framebox(\textwidth,\textheight-\ncv@bodyoffset){}}%
+  \fi
+  \special{pdf:code EMC /NArticleGuidesEnd MP}%
+  \endgroup}
+
+% Width, height and distance below the baseline. Guides occupy no space.
+\newcommand{\ncv@guide}[3]{%
+  \ifnatex@defaultboxes
+    \rlap{\raisebox{\dimexpr-#3\relax}[0pt][0pt]{%
+      \special{pdf:code /NArticleGuides BMC}%
+      \color{black!50}\linethickness{.4pt}%
+      \framebox(#1,#2){}%
+      \special{pdf:code EMC /NArticleGuidesEnd MP}}}%
+  \fi}

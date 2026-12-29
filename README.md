@@ -17,6 +17,9 @@
 |---|---|---|
 | `narticle` | A4 单栏文章，适合论文、讲义和技术文档 | [PDF](docs/narticle/narticle.pdf) · [TeX](docs/narticle/narticle.tex) |
 | `nbeamer` | 16∶9 幻灯片，适合教学、演讲和学术报告 | [PDF](docs/nbeamer/nbeamer.pdf) · [TeX](docs/nbeamer/nbeamer.tex) |
+| `ncv` | A4 中英文简历，分节标题配横线，经历按单栏排列 | [PDF](docs/ncv/ncv.pdf) · [TeX](docs/ncv/ncv.tex) · [PNG](docs/ncv/chuxia.png) |
+
+natex 的整体版本由 Git 发布标签决定。各文档类在自己的 `\ProvidesClass` 中独立维护版本号，编译日志的 `Document Class` 行会显示所用版本。
 
 ### 幻灯片扩展
 
@@ -45,6 +48,10 @@ py -3 natex install
 ```
 
 一次安装即可获得全部模板和扩展。安装器会自动补齐所需的 TeX 宏包，并下载霞鹜文楷字体。
+
+从旧版升级时，请先下载新版安装器，再用它执行 `install`。旧安装器执行 `update` 时仍使用旧的文件处理逻辑。若新版提示模板文件重名，请先将自己的文件移到安装目录之外，再重试。
+
+卸载时只删除安装器记录且内容未变的字体。自行安装的字体和旧版未记录归属的字体会保留。
 
 ## 快速开始
 

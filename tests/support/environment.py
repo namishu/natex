@@ -24,6 +24,6 @@ def environment(work):
 
 def install(package, work, env):
     run([sys.executable, package, "install", "--no-deps", "--no-fonts"], work, env)
-    for name in ("narticle.cls", "nbeamer.cls"):
+    for name in ("narticle.cls", "nbeamer.cls", "ncv.cls"):
         found = Path(run(["kpsewhich", name], work, env).strip())
         assert found.is_relative_to(work / "texmf"), found
