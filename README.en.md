@@ -21,8 +21,6 @@
 
 ### Slide extensions
 
-Add `\usepackage{nbeamer-code}` or `\usepackage{nbeamer-images}` after `\documentclass{nbeamer}`. Both extensions can be used together.
-
 | Name | Description | Examples |
 |---|---|---|
 | `nbeamer-code` | Inline code and code blocks with automatic line wrapping | [PDF](docs/nbeamer-code/nbeamer-code.pdf) · [TeX](docs/nbeamer-code/nbeamer-code.tex) |

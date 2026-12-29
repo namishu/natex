@@ -21,8 +21,6 @@
 
 ### 幻灯片扩展
 
-`nbeamer` 提供两个可选扩展。在 `\documentclass{nbeamer}` 后用 `\usepackage{nbeamer-code}` 或 `\usepackage{nbeamer-images}` 加载，也可同时使用。
-
 | 名称 | 简介 | 示例 |
 |---|---|---|
 | `nbeamer-code` | 行内代码、代码块与自动换行 | [PDF](docs/nbeamer-code/nbeamer-code.pdf) · [TeX](docs/nbeamer-code/nbeamer-code.tex) |
