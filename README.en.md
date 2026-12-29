@@ -45,6 +45,10 @@ python3 natex install
 py -3 natex install
 ```
 
+All three templates require LXGW WenKai Light and Medium. Installation and updates check TeX Live dependencies, install missing packages and verify both font files. If a download or verification fails, fix the reported error and run the installer again.
+
+When migrating from an earlier version, remove any `fontset` option from the document class declaration.
+
 ## Quick start
 
 Save any example below as `main.tex` in UTF-8. Run `xelatex main.tex` in the same folder to generate `main.pdf`.

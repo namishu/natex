@@ -21,7 +21,7 @@ def check_image_heights(work, env):
             r"\nimage{wide.png}" * columns, r"\end{nimagegrid}",
             "After" if actual < 12 else "", r"\end{frame}"]))
     def document(body):
-        return "\n".join([r"\documentclass[fontset=fandol]{nbeamer}",
+        return "\n".join([r"\documentclass{nbeamer}",
                           r"\usepackage{nbeamer-images}", r"\begin{document}",
                           body, r"\end{document}"])
     source.write_text(document("\n".join(frames)))

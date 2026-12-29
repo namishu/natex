@@ -1,4 +1,0 @@
-\def\natex@fontset{auto}
-\DeclareOption{fontset=auto}{\def\natex@fontset{auto}}
-\DeclareOption{fontset=fandol}{\def\natex@fontset{fandol}}
-\DeclareOption{fontset=custom}{\def\natex@fontset{custom}}

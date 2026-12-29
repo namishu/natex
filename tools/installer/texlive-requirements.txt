@@ -7,8 +7,9 @@ xecjk
 fontspec
 ulem
 pgf
+l3experimental
+accsupp
 graphics
-fandol
 lm
 listings
 booktabs

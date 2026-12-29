@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile
 
-from support.environment import run
+from support.environment import run, seed_fonts
 from .test_ownership import check_conflicts, check_fonts
 
 
@@ -18,26 +18,24 @@ def run_suite(work, env, package):
     legacy = tree / "tex/latex/nbeamer/nbeamer.cls"
     legacy.parent.mkdir(parents=True)
     legacy.write_text("% standalone")
-    assert "standalone" in run(cli + ["install", "--no-deps", "--no-fonts", *options], work, env, expected=1)
+    assert "standalone" in run(cli + ["install", "--no-deps", *options], work, env, expected=1)
     assert legacy.read_text() == "% standalone"
     legacy.unlink()
-    run(cli + ["install", "--no-deps", "--no-fonts", *options], work, env)
+    seed_fonts(tree)
+    run(cli + ["install", "--no-deps", *options], work, env)
     assert Path(run(["kpsewhich", "nbeamer.cls"], work, env).strip()).is_relative_to(tree)
     assert Path(run(["kpsewhich", "narticle.cls"], work, env).strip()).is_relative_to(tree)
     info = run(cli + ["status"], work, env)
-    assert "natex: installed" in info and info.count("not installed here") == 2
+    assert "natex: installed" in info and "not installed here" not in info
     assert str(tree / "tex/latex/natex/narticle.cls") in info
     other = work / "other"
     info = run(cli + ["status", "--texmfhome", str(other)], work, env)
     assert str(other) in info and not other.exists() and "no installation manifest" in info
     assert str(tree / "tex/latex/natex/nbeamer.cls") in info
 
-    # Only file preservation matters here. Rendering uses verified fonts in shared.
     installed = tree / "fonts/truetype/natex"
-    installed.mkdir(parents=True)
     names = ["LXGWWenKai-Light.ttf", "LXGWWenKai-Medium.ttf"]
-    for name in names:
-        (installed / name).write_bytes(b"local font fixture")
+    originals = {name: (installed / name).read_bytes() for name in names}
     stamps = {p.name: p.stat().st_mtime_ns for p in installed.iterdir()}
     # An older CLI must pick up new classes from the downloaded release.
     future = work / "future"
@@ -59,7 +57,7 @@ def run_suite(work, env, package):
     run(cli + ["update", *options], work, env)
     assert not (tree / "tex/latex/natex/nexample.cls").exists()
     assert stamps == {p.name: p.stat().st_mtime_ns for p in installed.iterdir()}
-    assert all((installed / name).read_bytes() == b"local font fixture" for name in names)
+    assert all((installed / name).read_bytes() == originals[name] for name in names)
 
     # A corrupt update must fail before publishing any files.
     classes = tree / "tex/latex/natex"
@@ -74,14 +72,13 @@ def run_suite(work, env, package):
                                     "--texmfhome", str(tree)], work, env, expected=1)
     assert before_update == {p.relative_to(tree): p.read_bytes() for p in tree.rglob("*") if p.is_file()}
     remove = cli + ["uninstall", "--texmfhome", str(tree)]
-    run(remove + ["--fonts-only"], work, env)
-    assert all((installed / name).read_bytes() == b"local font fixture" for name in names)
-    assert cls.is_file()
     extra = classes / "my-theme.sty"
     extra.write_text("% user file")
     run(remove, work, env)
     run(remove, work, env)
     assert list(classes.iterdir()) == [extra]
     assert not (tree / "doc/latex/natex").exists()
-    assert all((installed / name).read_bytes() == b"local font fixture" for name in names)
+    assert all((installed / name).read_bytes() == originals[name] for name in names)
     assert extra.read_text() == "% user file"
+    for name in names:
+        (installed / name).unlink()

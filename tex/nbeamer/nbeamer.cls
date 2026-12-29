@@ -1,8 +1,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{nbeamer}[2026/11/25 v0.1.0 Grid-based bilingual slides]
 % Font selection happens before the document preamble.
-\input{natex-options.def}
-\DeclareOption*{\ClassError{nbeamer}{Unsupported class option '\CurrentOption'}{Choose fontset=auto, fandol, or custom.}}
+\DeclareOption*{\ClassError{nbeamer}{Unsupported class option '\CurrentOption'}{Remove the unsupported option.}}
 \ProcessOptions\relax
 \LoadClass[aspectratio=169,t,onlytextwidth]{beamer}
 \RequirePackage{iftex}
@@ -13,7 +12,7 @@
 \RequirePackage{booktabs}
 \RequirePackage{ragged2e}
 \input{natex-fonts.def}
-\input{nbeamer-fonts.def}
+\setsansfont{LXGWWenKai-Light.ttf}[BoldFont=LXGWWenKai-Medium.ttf,AutoFakeSlant=.18]
 \input{natex-grid.def}
 
 % Beamer typography and color roles.

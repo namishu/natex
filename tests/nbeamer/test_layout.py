@@ -41,7 +41,7 @@ def check_layout(work, env, *, code=False):
                 cases.append((kind, intro))
 
     source = work / ("code-layout.tex" if code else "layout.tex")
-    source.write_text("\n".join([r"\documentclass[fontset=fandol]{nbeamer}",
+    source.write_text("\n".join([r"\documentclass{nbeamer}",
                                  *packages, r"\begin{document}",
                                  *frames, r"\end{document}"]))
     compile_case(source, work, env)

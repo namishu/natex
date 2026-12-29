@@ -45,6 +45,10 @@ python3 natex install
 py -3 natex install
 ```
 
+三种模板都需要霞鹜文楷的 Light 和 Medium 两个字重。安装和更新时，安装器会补齐缺少的 TeX 宏包并校验两个字体文件。下载或校验失败时，请按报错提示处理后重新安装。
+
+从旧版迁移时，请删除文档类选项中的 `fontset` 设置。
+
 ## 快速开始
 
 任选一个示例，以 UTF-8 编码保存为 `main.tex`。在文件所在目录运行 `xelatex main.tex`，生成 `main.pdf`。

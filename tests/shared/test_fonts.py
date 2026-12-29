@@ -1,27 +1,11 @@
 import hashlib
-from pathlib import Path
-import shutil
 import subprocess
-import tomllib
 from unittest.mock import patch
 
 import pymupdf as pdf
 
 from support.compile import compile_case
-from support.environment import ROOT
-
-
-def find_font(name, checksum, cache):
-    path = cache / name
-    if not path.is_file():
-        result = subprocess.run(["kpsewhich", name], text=True, capture_output=True)
-        if result.returncode or not result.stdout.strip():
-            raise FileNotFoundError(f"Missing {name}. Install natex with fonts or populate {cache}.")
-        path = Path(result.stdout.strip()).resolve()
-    with path.open("rb") as fp:
-        if hashlib.file_digest(fp, "sha256").hexdigest() != checksum:
-            raise ValueError(f"Font checksum mismatch: {path}")
-    return path
+from support.environment import find_font
 
 
 def check_sources(work):
@@ -53,41 +37,29 @@ def check_sources(work):
 
 def check_fonts(work, env):
     check_sources(work)
-    manifest = work / "texmf/doc/latex/natex/font-sources.toml"
-    files = tomllib.loads(manifest.read_text())["wenkai"]["files"]
-    paths = [find_font(name, checksum, ROOT / ".cache/fonts") for name, checksum in files.items()]
     tree = work / "texmf"
-    local_fonts = work / "fonts"
-    local_fonts.mkdir()
-    shutil.copy(paths[0], local_fonts)
-    sample = r"""\documentclass{nbeamer}
-\begin{document}
-\begin{frame}
-字体
-\end{frame}
-\end{document}
-"""
-
-    def check_font(expected, text):
-        source = work / f"font-{expected}.tex"
-        source.write_text(text)
+    fonts = tree / "fonts/truetype/natex"
+    for cls in ("narticle", "ncv", "nbeamer"):
+        source = work / f"font-{cls}.tex"
+        sample = r"中文 \textbf{粗体} \textsf{无衬线} \texttt{等宽}"
+        if cls == "nbeamer":
+            sample = r"\begin{frame}" + sample + r"\end{frame}"
+        source.write_text(rf"\documentclass{{{cls}}}\begin{{document}}{sample}\end{{document}}")
         compile_case(source, work, env)
         with pdf.open(source.with_suffix(".pdf")) as doc:
             spans = [s for block in doc[0].get_text("dict")["blocks"]
-                     for line in block["lines"] for s in line["spans"] if "字体" in s["text"]]
-            span, = spans
-            assert expected in span["font"], (expected, span)
+                     for line in block.get("lines", []) for s in line["spans"]]
+            for text, weight in [("中文", "Light"), ("粗体", "Medium"), ("无衬线", "Light"), ("等宽", "Light")]:
+                assert any(text in s["text"] and "WenKai-" + weight in s["font"] for s in spans), spans
 
-    check_font("FandolHei", sample)
-    installed = tree / "fonts/truetype/natex"
-    installed.mkdir(parents=True)
-    for path in paths:
-        shutil.copy(path, installed)
-    shutil.rmtree(local_fonts)
-    check_font("WenKai", sample)
-    custom = sample.replace("{nbeamer}", "[fontset=custom]{nbeamer}\n"
-                            r"\setCJKsansfont{FandolSong-Regular.otf}")
-    check_font("FandolSong", custom)
-    # Keep the PDFs and logs without retaining 52 MB of font copies per run.
-    for path in paths:
-        (installed / path.name).unlink()
+    for weight in ("Light", "Medium"):
+        name = f"LXGWWenKai-{weight}.ttf"
+        path = fonts / name
+        hidden = work / "hidden.ttf"
+        path.rename(hidden)
+        try:
+            for cls in ("narticle", "ncv", "nbeamer"):
+                log = compile_case(work / f"font-{cls}.tex", work, env, expected=1)
+                assert name in log and "Required font" in log, log[-1000:]
+        finally:
+            hidden.rename(path)

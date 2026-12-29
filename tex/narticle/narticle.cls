@@ -1,11 +1,10 @@
 \NeedsTeXFormat{LaTeX2e}[2025-06-01]
 \ProvidesClass{narticle}[2026/12/28 v0.1.0 Grid-based bilingual articles]
-\input{natex-options.def}
 \newif\ifnarticle@chinese
 \DeclareOption{language=zh}{\narticle@chinesetrue}
 \DeclareOption{language=en}{\narticle@chinesefalse}
 \ExecuteOptions{language=zh}
-\DeclareOption*{\ClassError{narticle}{Unsupported class option '\CurrentOption'}{Use language=zh or language=en and fontset=auto, fandol, or custom.}}
+\DeclareOption*{\ClassError{narticle}{Unsupported class option '\CurrentOption'}{Use language=zh or language=en.}}
 \ProcessOptions*\relax
 \LoadClass[a4paper,11pt]{article}
 % English uses the standard article names. Authors can override individual names.
@@ -30,7 +29,7 @@
 \RequirePackage{geometry}
 \RequirePackage{xcolor}
 \input{natex-grid.def}
-\input{natex-print-fonts.def}
+\input{natex-fonts.def}
 \input{narticle-layout.def}
 \input{narticle-style.def}
 \RequirePackage[hidelinks]{hyperref}
