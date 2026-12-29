@@ -1,4 +1,4 @@
-"""Check narticle page regions and nbeamer body rectangles without modifying the PDF on disk."""
+"""Check narticle, ncv and nbeamer page regions without modifying the PDF on disk."""
 # /// script
 # requires-python = ">=3.10"
 # dependencies = ["pymupdf>=1.25,<2"]
@@ -134,12 +134,18 @@ def main(path, strict):
     with pdf.open(path) as doc:
         for page in doc:
             kind, value = doc.xref_get_key(page.xref, "NArticleLayout")
+            label = "narticle"
+            if kind != "array":
+                kind, value = doc.xref_get_key(page.xref, "NCVLayout")
+                label = "ncv"
             if kind == "array":
                 checked += 1
                 excess = list(article_overflow(page, map(float, value.strip("[]").split())))
                 if excess:
-                    clipped = True
-                    print(f"Class narticle Warning: page {page.number+1}, ink outside layout: "
+                    fatal = label == "ncv"
+                    clipped |= strict or fatal
+                    level = "Error" if fatal else "Warning"
+                    print(f"Class {label} {level}: page {page.number+1}, ink outside layout: "
                           + ", ".join(excess), file=sys.stderr)
                 continue
             kind, value = doc.xref_get_key(page.xref, "NBeamerBody")
@@ -151,7 +157,7 @@ def main(path, strict):
             title = doc.xref_get_key(page.xref, "NBeamerTitle")[1]
             excess = body_overflow(page, bounds)
             if excess:
-                clipped = True
+                clipped |= strict
                 detail = ", ".join(f"{side} {d*25.4/72:.2f} mm" for side, d in excess)
                 print(f"Class nbeamer Warning: page {page.number+1}, frame {frame} "
                       f"({title or 'untitled'}): body clipped: {detail}", file=sys.stderr)
@@ -170,4 +176,4 @@ if __name__ == "__main__":
     parser.add_argument("pdf")
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
-    sys.exit(int(main(args.pdf, args.strict) and args.strict))
+    sys.exit(int(main(args.pdf, args.strict)))

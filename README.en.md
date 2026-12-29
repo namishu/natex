@@ -17,6 +17,9 @@
 |---|---|---|
 | `narticle` | Single-column A4 layout for papers, handouts and technical documents | [PDF](docs/narticle/narticle.pdf) · [TeX](docs/narticle/narticle.tex) |
 | `nbeamer` | 16:9 slides for lectures, talks and research presentations | [PDF](docs/nbeamer/nbeamer.pdf) · [TeX](docs/nbeamer/nbeamer.tex) |
+| `ncv` | A4 CV with single-column entries and horizontal section dividers | [PDF](docs/ncv/ncv.pdf) · [TeX](docs/ncv/ncv.tex) · [PNG](docs/ncv/chuxia.png) |
+
+The Git release tag sets the overall natex version. Each class maintains its own version in `\ProvidesClass`. See the `Document Class` line in the compilation log for the version in use.
 
 ### Slide extensions
 
@@ -44,7 +47,11 @@ python3 natex install
 py -3 natex install
 ```
 
-One installation includes both templates and both extensions. The installer adds any missing TeX packages and downloads LXGW WenKai.
+One installation includes all three templates and both extensions. The installer adds any missing TeX packages and downloads LXGW WenKai.
+
+When upgrading from an older release, download the new installer and run `install` with it. Running `update` with the old installer uses its original file handling rules. If the new installer reports a template filename conflict, move your own file outside the installation directory and retry.
+
+Uninstall removes only fonts that the installer recorded and that remain unchanged. It preserves personal fonts and fonts from older installations without ownership records.
 
 ## Quick start
 
@@ -108,13 +115,15 @@ Run these commands from the repository root.
 
 | Task | Command |
 |---|---|
-| Run regression tests | `./dev test` |
+| Run all tests (up to three suites in parallel) | `./dev test` |
+| Run all tests sequentially | `./dev test --jobs 1` |
+| Run one suite | `./dev test ncv` |
 | Build and check all documents | `./dev docs` |
 | Build and check one document | `./dev docs narticle` |
 | Check slides for overflowing body content | `./dev check docs/nbeamer/nbeamer.pdf` |
 | Build the installer | `./dev package --repo namishu/natex` |
 
-To build a different document, replace `narticle` with `nbeamer`, `nbeamer-code`, `nbeamer-images` or `design`. The PDFs are in `.build/docs/` and the installer is at `.build/dist/natex`.
+To build a different document, replace `narticle` with `ncv`, `nbeamer`, `nbeamer-code`, `nbeamer-images` or `design`. The PDFs are in `.build/docs/` and the installer is at `.build/dist/natex`.
 
 ## License
 

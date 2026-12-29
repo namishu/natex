@@ -4,11 +4,14 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from support.environment import run
+from .test_ownership import check_conflicts, check_fonts
 
 
 def run_suite(work, env, package):
     tree = work / "texmf"
     cli = [sys.executable, package]
+    check_conflicts(work, env, cli, package)
+    check_fonts(work, env, cli, package)
     options = ["--from-dir", str(package.parent), "--texmfhome", str(tree)]
     info = run(cli + ["status"], work, env)
     assert "no installation manifest" in info and not tree.exists()
@@ -72,15 +75,13 @@ def run_suite(work, env, package):
     assert before_update == {p.relative_to(tree): p.read_bytes() for p in tree.rglob("*") if p.is_file()}
     remove = cli + ["uninstall", "--texmfhome", str(tree)]
     run(remove + ["--fonts-only"], work, env)
-    assert not installed.exists()
+    assert all((installed / name).read_bytes() == b"local font fixture" for name in names)
     assert cls.is_file()
     extra = classes / "my-theme.sty"
     extra.write_text("% user file")
-    installed.mkdir()
-    for name in names:
-        (installed / name).write_bytes(b"local font fixture")
     run(remove, work, env)
     run(remove, work, env)
     assert list(classes.iterdir()) == [extra]
-    assert not installed.exists() and not (tree / "doc/latex/natex").exists()
+    assert not (tree / "doc/latex/natex").exists()
+    assert all((installed / name).read_bytes() == b"local font fixture" for name in names)
     assert extra.read_text() == "% user file"

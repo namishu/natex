@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 TOOLS = ROOT / "tools"
-DOCUMENTS = ("narticle", "nbeamer", "nbeamer-code", "nbeamer-images", "design")
+DOCUMENTS = ("ncv", "narticle", "nbeamer", "nbeamer-code", "nbeamer-images", "design")
 
 
 def check(pdf):

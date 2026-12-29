@@ -1,199 +1,229 @@
 \documentclass{narticle}
-\natexsetup{lhead={© 2026 Namishu}}
-\title{用 narticle 写文章}
-\author{Namishu\thanks{手册源文件与示例见 \url{https://github.com/namishu/natex}。}}
-\institute{纳米树研究室}
-\date{2026 年 12 月 28 日}
+\natexsetup{lhead={narticle 使用手册},rhead={Namishu}}
+\title{narticle 中英文文章排版手册}
+\author{Namishu}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\texttt{narticle} 是适用于中英文论文、讲义和技术文档的 \LaTeX{} 模板，采用 A4 单栏版式，正文字号为 11 磅。本手册介绍模板的安装与编译、文章结构、图表和公式的排版、交叉引用，以及语言、字体和页面设置。
+\end{abstract}
+
+\section{快速入门}
+安装前需准备 TeX Live 2026 和 Python 3.11 或更高版本。从
+\href{https://github.com/namishu/natex/releases}{\nemph{natex 发布页}}下载名为 \texttt{natex} 的安装器，在下载目录打开终端，按操作系统选择安装命令。
+
+\begin{tabular}{@{}ll}
+macOS 或 Linux & \verb|python3 natex install| \\
+Windows PowerShell & \verb|py -3 natex install|
+\end{tabular}
+
+将以下示例以 UTF-8 编码保存为 \texttt{main.tex}。
+
+\begin{verbatim}
+\documentclass{narticle}
+\title{正方形的面积}
+\author{林青}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-把正方形的边长增加一个单位，面积会增加多少？这份手册用同一个例子演示如何组织段落、画图、制表和推导公式。
+本文以单位方格为例，说明正方形边长与面积的关系。
 \end{abstract}
 
-\section{写出第一篇文章}
-把下面的内容以 UTF-8 编码保存为 \texttt{main.tex}。在同一目录运行 \verb|latexmk -xelatex main.tex|，打开生成的 \texttt{main.pdf}。加上 \verb|-pvc| 后，每次保存都会自动编译。
+\section{面积变化}
+边长为 4 的正方形有 16 个单位方格。
 
-\begin{verbatim}
-\documentclass{narticle}
-\title{正方形的面积}
-\begin{document}
-\maketitle
-\section{从边长开始}
-边长为 $a$ 的正方形，面积为 $a^2$。
+边长增加到 5 时，方格数从 16 增至 25，增加了 9 格。
 \end{document}
 \end{verbatim}
 
-\subsection{标题、署名与摘要}
-用 \verb|\title| 写标题，\verb|\author| 写作者，\verb|\institute| 写单位，\verb|\date| 写日期。除标题外各项均可省略。多位作者用 \verb|\and| 分隔，作者名后可用 \verb|\thanks{...}| 添加首页脚注。
+在 \texttt{main.tex} 所在目录打开终端，运行
+\begin{verbatim}
+latexmk -xelatex main.tex
+\end{verbatim}
+编译完成后，同一目录下会生成 \texttt{main.pdf}。标题和作者名居中排列，下方依次为摘要、带编号的节标题和两段正文。使用编辑器时，编译引擎选择 XeLaTeX。
 
-摘要放在标题下方，用 \verb|\begin{abstract}| 和 \verb|\end{abstract}| 包起来。默认使用中文名称，如“摘要”“图”和“表”。英文文章可在首行写 \verb|\documentclass[language=en]{narticle}|，目录和参考文献等标题也会切换为英文。显式指定中文用 \verb|language=zh|。
+保存时自动编译的命令为 \verb|latexmk -xelatex -pvc main.tex|。按 \texttt{Ctrl+C} 停止。
 
-\subsection{章节与段落}
-用 \verb|\section|、\verb|\subsection| 和 \verb|\subsubsection| 划分层次。无编号的引言可写成 \verb|\section*{引言}|。长文可在摘要后用 \verb|\tableofcontents| 插入目录。
+\section{文章结构}
+\subsection{首页信息}
+导言区位于 \verb|\documentclass| 和 \verb|\begin{document}| 之间。以下示例可替换导言区中原有的标题和署名。
 
-在源文件里空一行就能另起一段。各段首行顶格，段与段之间多留半格（3\,mm）。同一段在源文件中可以分行写，排版时由 \LaTeX{} 自动换行。
+\begin{verbatim}
+\title{正方形的面积}
+\author{林青\thanks{负责绘图。} \and 陈禾}
+\institute{数学教研组}
+\date{\today}
+\end{verbatim}
 
-\section{用图说明问题}\label{sec:picture}
-先看一个具体的例子。一个边长为 4 的正方形有 16 个单位方格。把右边界向右移一格，再把上边界向上移一格，得到一个边长为 5 的正方形。两条边各延长一个单位，为什么面积增加了 9 个单位？
+多位作者之间用 \verb|\and| 分隔。\verb|\thanks| 的内容会作为脚注出现在首页。\verb|\today| 显示编译当天的日期，也可以换成固定日期。作者、单位和日期都可以省略。
 
-\autoref{fig:square} 把这个过程拆成三步。中间的长方形有 5 列、4 行。最后添上去的那一行横跨了全部 5 列，右上角的黑格也在其中。只计算沿原来两条边添加的灰格，就会漏掉这个角。
+在 \verb|\begin{document}| 后用 \verb|\maketitle| 输出标题和署名。摘要写在标题下方的 \texttt{abstract} 环境中。无需摘要时可省略整个环境。
 
-\begin{figure}[htbp]
-\centering
-\setlength{\unitlength}{\natexgrid}
-\begin{picture}(21,6)
-  % Keep the three shapes on a common baseline.
-  \multiput(0,1)(8,0){3}{\color{black!8}\rule{4\natexgrid}{4\natexgrid}}
-  \multiput(12,1)(8,0){2}{\color{black!35}\rule{\natexgrid}{4\natexgrid}}
-  \put(16,5){\color{black!35}\rule{4\natexgrid}{\natexgrid}}
-  \put(20,5){\rule{\natexgrid}{\natexgrid}}
-  \multiput(0,1)(1,0){5}{\line(0,1){4}}
-  \multiput(0,1)(0,1){5}{\line(1,0){4}}
-  \multiput(8,1)(1,0){6}{\line(0,1){4}}
-  \multiput(8,1)(0,1){5}{\line(1,0){5}}
-  \multiput(16,1)(1,0){6}{\line(0,1){5}}
-  \multiput(16,1)(0,1){6}{\line(1,0){5}}
-  \put(5,3){\vector(1,0){2}}
-  \put(14,3){\vector(1,0){1.5}}
-  \put(0,0){\makebox(4,1){$4\times4$}}
-  \put(8,0){\makebox(5,1){$5\times4$}}
-  \put(16,0){\makebox(5,1){$5\times5$}}
-\end{picture}
-\caption{先添一列，再添一行。深灰色的 8 格和黑色的 1 格组成新增部分。}
-\label{fig:square}
-\end{figure}
+\subsection{目录生成}
+用下面的代码替换摘要后的节标题和正文。编译后，点击目录中的标题即可跳转。
 
-\subsection{插入自己的图片}
-上图由 \LaTeX{} 的 \texttt{picture} 环境直接绘制，不需要额外的图片文件。如果已经有一张图，可以把它放在主文件旁边，使用下面的写法。将 \texttt{square.pdf} 换成自己的文件名，照片和截图也可以使用 JPG 或 PNG 格式。
+\begin{verbatim}
+\tableofcontents
+\section*{引言}
+正方形的边长从 4 增至 5 时，新增面积可分为两部分。
+\section{面积变化}\label{sec:count}
+\subsection{新增的一列}
+在右边添一列，增加 4 格。
+\subsection{新增的一行}
+在上方添一行，增加 5 格。
+\end{verbatim}
+
+\verb|\section*| 生成的标题没有编号，也不出现在目录里。小节下还可以用 \verb|\subsubsection| 再分一级。要在后文引用这一节，写 \verb|第~\ref{sec:count} 节| 即可。
+
+\subsection{正文格式}
+源文件中用空行分段。每段首行顶格，段与段之间自动留白。
+
+\begin{tabular}{@{}ll}
+\verb|\nemph{主要结论}| & \nemph{主要结论} \\
+\verb|\alert{注意右上角}| & \alert{注意右上角} \\
+\verb|\nmute{数据来源}| & \nmute{数据来源}
+\end{tabular}
+
+要给“单位方格\footnote{每格的面积为 1。}”加脚注，在这个词后写 \verb|\footnote{每格的面积为 1。}|。
+
+\section{图表}
+\subsection{插入图片}
+把 PDF、PNG 或 JPG 图片放在 \texttt{main.tex} 所在目录。在正文中插入以下代码，将 \texttt{square.pdf} 换成实际文件名。
 
 \begin{verbatim}
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=18\natexgrid]{square.pdf}
-  \caption{从一个正方形到另一个正方形}
-  \label{fig:growth}
+  \includegraphics[width=.67\linewidth]{square.pdf}
+  \caption{正方形的边长从 4 增加到 5}
+  \label{fig:square}
 \end{figure}
 \end{verbatim}
 
-这里的 \verb|18\natexgrid| 等于 108\,mm，恰好是版心宽度的三分之二。只指定宽度，图片会按原比例缩放。如果希望图片随所在区域一起变宽或变窄，可改写为 \verb|width=.67\linewidth|。
+图片会按比例缩放到行宽的 67\%。要占满整行，改用 \verb|width=\linewidth|。
 
-\subsection{让图和文字彼此对应}
-用 \verb|\autoref{fig:growth}| 引用图片，命令会自动加上“图”和编号，并生成链接。英文模式下会显示 Figure 和编号。把 \verb|\label| 放在 \verb|\caption| 后面，这样记录的才是刚刚生成的图号。
+\subsection{制作表格}
+\verb|{rrr}| 表示三列都右对齐。左对齐用 \verb|l|，居中用 \verb|c|。用 \verb|&| 分列，\verb|\\| 换行。
 
-图片和表格都可以浮动。\verb|[htbp]| 允许它们出现在当前位置、页顶、页底或单独的浮动页。用图号代替“下图”，图片换页后也容易找到。
-
-\section{用表格比较数据}\label{sec:table}
-把\autoref{fig:square} 的做法应用到不同大小的正方形上。每次都把边长增加一个单位，分别记录原面积、新面积和两者之差。\autoref{tab:areas} 每一行对应一次扩展，沿最后一列向下读，就能看出新增方格数的规律。
-
+\begin{verbatim}
 \begin{table}[htbp]
-\centering
-\setlength{\aboverulesep}{0pt}
-\setlength{\belowrulesep}{0pt}
-\begin{tabular}{|rrrr|}
-\toprule
-原边长 $n$ & 原面积 $n^2$ & 新面积 $(n+1)^2$ & 新增方格数 \\
-\midrule
-1 &  1 &  4 &  3 \\
-2 &  4 &  9 &  5 \\
-3 &  9 & 16 &  7 \\
-4 & 16 & 25 &  9 \\
-5 & 25 & 36 & 11 \\
-6 & 36 & 49 & 13 \\
-\bottomrule
-\end{tabular}
-\caption{正方形边长从 $n$ 增加到 $n+1$ 时的面积变化}\label{tab:areas}
+  \centering
+  \begin{tabular}{rrr}
+    \toprule
+    边长 & 面积 & 新增方格数 \\
+    \midrule
+    4 & 16 &  9 \\
+    5 & 25 & 11 \\
+    \bottomrule
+  \end{tabular}
+  \caption{边长增加 1 时，正方形的面积变化}
+  \label{tab:areas}
+\end{table}
+\end{verbatim}
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{rrr}
+    \toprule
+    边长 & 面积 & 新增方格数 \\
+    \midrule
+    4 & 16 &  9 \\
+    5 & 25 & 11 \\
+    \bottomrule
+  \end{tabular}
+  \caption{边长增加 1 时，正方形的面积变化}
+  \label{tab:areas}
 \end{table}
 
-\subsection{对齐数字}
-图题和表题都写在下方。在 \verb|\end{tabular}| 后依次写 \verb|\caption| 和 \verb|\label|，再结束 \texttt{table} 环境。列格式中的 \verb|l|、\verb|c|、\verb|r| 分别表示左对齐、居中和右对齐。数值右对齐后，很容易看出个位和十位的变化。
+\verb|[htbp]| 允许图表排在当前位置、页顶、页底或单独一页。
+
+\section{数学公式}
+行内公式用一对美元符号标记，如 \verb|$n^2$| 排为 $n^2$。独立公式可写成 \verb|\[ (n+1)^2-n^2 \]|。需要编号时使用 \texttt{equation} 环境。
 
 \begin{verbatim}
-\setlength{\aboverulesep}{0pt}
-\setlength{\belowrulesep}{0pt}
-\begin{tabular}{|rrr|}
-  \toprule
-  边长 & 面积 & 新增方格数 \\
-  \midrule
-  4 & 16 &  9 \\
-  5 & 25 & 11 \\
-  \bottomrule
+\begin{equation}\label{eq:area}
+  (n+1)^2-n^2 = 2n+1.
+\end{equation}
+\end{verbatim}
+\begin{equation}\label{eq:area}
+  (n+1)^2-n^2 = 2n+1.
+\end{equation}
+写 \verb|\autoref{eq:area}| 得到\autoref{eq:area}，写 \verb|式~\eqref{eq:area}| 得到式~\eqref{eq:area}。
+
+多行推导用 \texttt{align*}。每行的 \verb|&| 标记对齐位置。用 \verb|\\| 换行。
+\begin{verbatim}
+\begin{align*}
+  (n+1)^2-n^2 &= n^2+2n+1-n^2 \\
+              &= 2n+1.
+\end{align*}
+\end{verbatim}
+\begin{align*}
+  (n+1)^2-n^2 &= n^2+2n+1-n^2 \\
+              &= 2n+1.
+\end{align*}
+逐行编号用 \texttt{align}。要跳过某一行的编号，在该行末尾、换行符之前加 \verb|\notag|。
+
+\section{交叉引用}
+每个引用目标需使用唯一的标签名。在图表中，把 \verb|\label| 放在题注 \verb|\caption| 之后。在公式中，把它放在 \verb|equation| 环境内。在章节标题后也可以加标签。
+
+第~\pageref{tab:areas} 页的表格使用标签 \verb|tab:areas|。下表列出三种引用方式。点击右栏的编号或页码可跳转到原表。
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+要显示的内容 & 源文件中的写法 & 排版结果 \\
+\midrule
+名称和编号 & \verb|\autoref{tab:areas}| & \autoref{tab:areas} \\
+仅编号 & \verb|\ref{tab:areas}| & \ref{tab:areas} \\
+所在页码 & \verb|第~\pageref{tab:areas} 页| & 第~\pageref{tab:areas} 页 \\
+\bottomrule
 \end{tabular}
-\end{verbatim}
+\end{center}
 
-列格式两端的竖线画出左右边框，每列两侧各留 \verb|\tabcolsep|，默认为 $3/8$ 格。把横线上下的额外间距设为零，竖线就能接上横线。在表头下方写 \verb|\midrule|，线宽沿用 \texttt{booktabs} 的默认值。
+引用图片时，将标签换成图片对应的标签，如 \verb|fig:square|。增删或移动图表后，重新编译即可更新编号和页码。
 
-\subsection{从数据提出猜想}
-把第 4 行与\autoref{fig:square} 对照，$25-16=9$ 正好对应图中的 9 个新增方格。再看相邻两行，原边长每增加 1，新增方格数就增加 2。照这个规律，边长从 7 增加到 8 时，应该增加 15 格。怎样说明这一规律对任意正整数都成立？
+如果引用显示为问号，先核对引用和标签的拼写，包括大小写。确认每个标签只定义了一次，再运行 \verb|latexmk -xelatex main.tex|。如果直接用 XeLaTeX 编译，可能需要再编译一两次才能更新编号和目录。
 
-\section{用公式给出证明}
-\subsection{行内公式与独立公式}
-简短的式子可以写在句子里。例如，源文件中的 \verb|$n^2$| 排成 $n^2$。当一个等式是整段论证的关键时，可以用 \verb|\[| 和 \verb|\]| 把它单独排成一行。把新旧两个正方形的面积相减，得到
-\[
-  (n+1)^2-n^2.
-\]
-从图形上看，右侧的一列有 $n$ 格，上方的一行有 $n+1$ 格。用 \texttt{equation} 给这个结果编号，后面就可以直接引用。
-\begin{equation}\label{eq:ring}
-  (n+1)^2-n^2 = n+(n+1) = 2n+1.
-\end{equation}
-
+\section{排版设置}
+\subsection{文档语言}
+模板默认用中文标注摘要、目录和图表。要改用英文，把文章第一行换成
 \begin{verbatim}
-\begin{equation}\label{eq:ring}
-  (n+1)^2-n^2 = n+(n+1) = 2n+1.
-\end{equation}
+\documentclass[language=en]{narticle}
 \end{verbatim}
+例如，\verb|\autoref{fig:square}| 中的“图”会变成“Figure”。要恢复中文，去掉 \verb|language=en| 或改成 \verb|language=zh|。
 
-写 \verb|\autoref{eq:ring}| 得到\autoref{eq:ring}。如果希望编号带圆括号，可以写 \verb|式~\eqref{eq:ring}|，得到式~\eqref{eq:ring}。
+\subsection{中文字体}
+中文优先使用霞鹜文楷，缺少所需字重时改用 Fandol 宋体。要直接使用宋体，在文档类选项中指定 \verb|fontset=fandol|。多个选项用逗号分隔，如 \verb|language=en,fontset=fandol|。
 
-\subsection{多行推导}
-把式~\eqref{eq:ring} 中的 $n$ 换成 $k-1$，得到 $k^2-(k-1)^2=2k-1$。现在从一个方格开始，把每一层的方格数加起来。\footnote{第一层可以看成从边长为零的正方形开始，新增的面积为 $1^2-0^2=1$。}
-\begin{align*}
-  1+3+\cdots+(2n-1)
-    &= \sum_{k=1}^{n} \bigl[k^2-(k-1)^2\bigr] \\
-    &= (1^2-0^2)+(2^2-1^2)+\cdots+\bigl[n^2-(n-1)^2\bigr] \\
-    &= n^2.
-\end{align*}
-每个中间的平方数出现两次，符号相反，抵消后只留下 $n^2$。图中一层层添上的方格，在公式里对应一项项相邻平方数的差。
-
-文档类已经加载 \texttt{amsmath}。上面的推导使用 \texttt{align*}，每行在等号前放一个 \verb|&|，行末用 \verb|\\| 换行。去掉星号可以逐行编号，只需给其中一行编号时，在其余各行末尾加 \verb|\notag|。
-
-下面只写出推导的首尾两步。把两行中的 \verb|&| 都放在等号左边，再试着改变第一行左侧的长度，观察两个等号的位置。
+自定义中文字体时，将源文件首行替换为以下两行。示例中的常规字体和粗体可替换为本机已安装的字体。
 \begin{verbatim}
-\begin{align*}
-  1+3+\cdots+(2n-1) &= \sum_{k=1}^{n} [k^2-(k-1)^2] \\
-                    &= n^2.
-\end{align*}
+\documentclass[fontset=custom]{narticle}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
 \end{verbatim}
 
-\section{检查版面与定稿}
-\subsection{页面网格与页眉页脚}
-在导言区用 \verb|\natexsetup{grid=true,boxes=true}| 显示网格和边框。页眉和页脚各高 2 格，与正文各隔 1 格。只看边框时，改用 \verb|grid=false|。
+\subsection{页面布局}
+首页不显示页眉，页码默认居中。要从第二页起在左上角显示文章标题，并把所有页码移到右下角，在导言区写
+\begin{verbatim}
+\natexsetup{lhead={正方形的面积},cfoot={},rfoot={\thepage}}
+\end{verbatim}
+这里用 \verb|cfoot={}| 清空页脚中间原有的页码，再用 \verb|rfoot={\thepage}| 在右侧显示当前页码。其他位置也可以按下表设置。
 
-A4 页面容纳 $35\times49$ 格，每格边长 6\,mm。四边各留 4 格，版心为 $27\times41$ 格，即 $162\times246$\,mm。剩余的 3\,mm 上下平分，左右边距为 24\,mm，上下边距为 25.5\,mm。
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+位置 & 左侧 & 中间 & 右侧 \\
+\midrule
+页眉 & \verb|lhead| & \verb|chead| & \verb|rhead| \\
+页脚 & \verb|lfoot| & \verb|cfoot| & \verb|rfoot| \\
+\bottomrule
+\end{tabular}
+\end{center}
 
-正文为 11\,pt，行距 1 格。摘要、题注和脚注行距 $3/4$ 格。代码块前后、图表与题注之间各留半格。独立公式上下通常各留半格，遇短行可缩小。
-
-本手册用 \verb|\natexsetup{lhead={© 2026 Namishu}}| 设置左页眉，从第二页显示。默认页眉留空，页码在页脚居中。页眉从左到右用 \verb|lhead|、\verb|chead|、\verb|rhead|，页脚用 \verb|lfoot|、\verb|cfoot|、\verb|rfoot|。用 \verb|lhead={}| 清空左页眉。
-
-\subsection{字体与文字强调}
-英文和数字默认使用 Latin Modern。中文优先使用霞鹜文楷 Light，粗体使用 Medium。缺少其中任一字重时，默认改用 Fandol 宋体。也可以在文档第一行明确选择字体方案。
-
-\begin{itemize}
-  \item \verb|\documentclass{narticle}| 自动选择中文字体。
-  \item \verb|\documentclass[fontset=fandol]{narticle}| 使用 TeX 发行版中的 Fandol 字体。
-  \item \verb|\documentclass[fontset=custom]{narticle}| 由作者在导言区用 \verb|\setCJKmainfont| 等命令指定本机可用的中文字体。
-\end{itemize}
-
-用 \verb|\nemph{主要结论}| 标出\nemph{主要结论}，用 \verb|\alert{注意事项}| 标出\alert{注意事项}，用 \verb|\nmute{数据来源}| 弱化\nmute{数据来源}。
-
-\subsection{脚注与交叉引用}
-在需要注释的词句后写 \verb|\footnote{补充说明}|。脚注排在正文区底部，页码独占页脚。若删掉脚注后读者就无法理解推导，应当把这段话放回正文。
-
-在节标题后写 \verb|\label{sec:picture}|，用 \verb|\autoref{sec:picture}| 得到\autoref{sec:picture}。如果只想取编号，可以写 \verb|第~\ref{sec:picture} 节|，得到第~\ref{sec:picture} 节。用 \verb|\pageref{fig:square}| 取图片所在的页码。例如，\autoref{fig:square} 在第~\pageref{fig:square} 页。
-
-\subsection{核对引用与分页}
-定稿前关闭网格和边框，重新编译。检查\autoref{fig:square}、\autoref{tab:areas} 和式~\eqref{eq:ring} 的编号能否跳转到对应位置。若出现问号，检查标签有无拼错或重复，再运行 \verb|latexmk -xelatex main.tex| 更新引用。
-
-通读 PDF，检查跨页段落、页底的小标题和图表的位置。
+\subsection{版面检查}
+在导言区加入以下命令可显示边框，便于检查图片或公式是否超出正文区域。
+\begin{verbatim}
+\natexsetup{boxes=true}
+\end{verbatim}
+要同时显示网格，改用 \verb|\natexsetup{boxes=true,grid=true}|。每格宽 6 毫米。定稿前删掉显示边框和网格的命令，重新编译。
 \end{document}

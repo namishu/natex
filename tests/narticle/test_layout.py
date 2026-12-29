@@ -8,7 +8,7 @@ CASES = Path(__file__).with_name("cases")
 
 
 def check_article_spacing(work, env):
-    compile_case(CASES / "spacing.tex", work, env)
+    compile_case(CASES / "spacing.tex", work, env, passes=2)
     mm = 72 / 25.4
     with pdf.open(work / "spacing.pdf") as doc:
         page = doc[0]
@@ -56,5 +56,5 @@ def check_article(work, env):
             assert abs(center - 283.5) < .1, center
         colors = {s["text"].strip(): s["color"] for b in doc[1].get_text("dict")["blocks"]
                   for line in b["lines"] for s in line["spans"]}
-        assert colors["Warning"] == 0xA33939
-        assert colors["Emphasis"] == 0x245B94 and colors["Muted"] == 0x686868
+        assert colors["Warning"] == 0xB55F5F
+        assert colors["Emphasis"] == 0x154F91 and colors["Muted"] == 0x686868

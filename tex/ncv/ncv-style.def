@@ -1,0 +1,364 @@
+\let\ncv@normal\normalsize
+\renewcommand{\normalsize}{\ncv@normal\fontsize{11pt}{\natexgrid}\selectfont}
+\normalsize
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\leftmargini}{\natexgrid}
+\renewcommand{\@listi}{\leftmargin\leftmargini
+  \topsep\z@ \partopsep\z@ \parsep\z@ \itemsep\z@}
+\let\@listI\@listi
+\urlstyle{same}
+
+\newif\ifncv@icons
+\pgfkeys{/natex/icons/.is if=ncv@icons}
+\natexsetup{icons=true}
+% All profile boxes share the row center as their origin. Measure a stable
+% glyph in the active font, including any depth below the text baseline.
+\newsavebox{\ncv@reference}
+\newcommand{\ncv@centertext}[2]{%
+  \sbox\ncv@reference{#1}%
+  \raisebox{\dimexpr(\dp\ncv@reference-\ht\ncv@reference)/2\relax}{#2}}
+\newcommand{\ncv@icon}[1]{%
+  \ifncv@icons
+    \makebox[\natexgrid][l]{%
+      \color{natexMute}%
+      \dimen@=.5\natexgrid
+      \raisebox{\dimexpr-\dimen@/2\relax}{\natex@icon{#1}{\dimen@}}}\nobreak
+  \fi}
+
+\let\maketitle\@undefined
+\ExplSyntaxOn
+\newcommand{\ncv@required}[2]{
+  \tl_if_blank:nT {#2}
+    {\ClassError{ncv}{Missing~#1}{Supply~a~nonempty~value.}}
+}
+\newcommand{\ncv@field}[3]{
+  \ncv@required{#1}{#3}
+  \tl_if_empty:NF #2
+    {\ClassError{ncv}{Duplicate~profile~#1}{Set~this~field~only~once.}}
+  \def#2{#3}
+}
+\ExplSyntaxOff
+\newif\ifncv@profileused
+\newcommand{\ncv@singleline}[1]{%
+  \def\\{\ClassError{ncv}{#1 must fit on one line}{Remove the manual line break.}}%
+  \let\newline\\}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ncv@append #1 { \tl_put_right:Nn \ncv@contacts {#1} }
+\cs_new_protected:Npn \ncv@url #1 {
+  \tl_set:Ne \l_tmpa_tl { \tl_to_str:n {#1} }
+  \regex_replace_once:nnN { \A https?:// } {} \l_tmpa_tl
+  % Accept TeX-escaped URL punctuation as well as literal characters.
+  \regex_replace_all:nnN { \x{5C} ([\x{25}\x{26}\x{23}_]) } { \1 } \l_tmpa_tl
+  \exp_args:NV \url \l_tmpa_tl
+}
+\cs_new_protected:Npn \ncv@identity {
+  \tl_if_empty:NF \ncv@role { \ncv@icon{user-round}\ncv@centertext{H}{\ncv@role} }
+  \tl_if_empty:NF \ncv@location {
+    \tl_if_empty:NF \ncv@role {
+      \ifncv@icons \hspace{\natexgrid} \else \enspace\ncv@centertext{H}{\textperiodcentered}\enspace \fi
+    }
+    \ncv@icon{map-pin}\ncv@centertext{H}{\ncv@location}
+  }
+}
+\ExplSyntaxOff
+% Read percent escapes before TeX can discard the rest of the input line.
+\newcommand{\ncv@readlink}[1]{%
+  \endgroup
+  \ncv@required{link}{#1}%
+  \ncv@append{\ncv@cell{link}{x}{\ncv@url{#1}}}}
+% Fields and accumulated contacts are local to this environment.
+\newcommand{\ncv@lateprofile}{%
+  \ClassError{ncv}{Profile must come first}{Place the profile before all body content.}}
+\newenvironment{profile}{%
+  \par
+  \ifncv@profileused
+    \ClassError{ncv}{Duplicate profile}{Use at most one profile per CV.}%
+  \fi
+  \global\ncv@profileusedtrue
+  \ifdim\pagetotal>\z@ \ncv@lateprofile\fi
+  \ifnum\ReadonlyShipoutCounter>\z@ \ncv@lateprofile\fi
+  \ifinner\ncv@lateprofile\fi
+  \let\ncv@name\@empty
+  \let\ncv@role\@empty
+  \let\ncv@location\@empty
+  \let\ncv@photo\@empty
+  \let\ncv@contacts\@empty
+  \def\name##1{\ncv@field{name}{\ncv@name}{##1}}%
+  \def\role##1{\ncv@field{role}{\ncv@role}{##1}}%
+  \def\photo##1{\ncv@field{photo}{\ncv@photo}{##1}}%
+  \def\location##1{\ncv@field{location}{\ncv@location}{##1}}%
+  \def\email##1{\ncv@required{email}{##1}\ncv@append{\ncv@cell{mail}{x}{\url{##1}}}}%
+  \def\phone##1{\ncv@required{phone}{##1}\ncv@append{\ncv@cell{smartphone}{0}{##1}}}%
+  \def\link{\begingroup\catcode37=12\relax\ncv@readlink}%
+  \def\\{\ncv@append{\ncv@breaktrue}}%
+}{%
+  \ifx\ncv@name\@empty
+    \ClassError{ncv}{Missing name}{Set \string\name{...} inside the profile environment.}%
+  \else
+    \ncv@renderprofile
+  \fi}
+% Collect complete items in source order. Keep the current row at the bottom
+% and move it up only when the next item actually requires a second row.
+\newbox\ncv@previous
+\newbox\ncv@current
+\newbox\ncv@item
+\newif\ifncv@break
+\newcount\ncv@index
+\newdimen\ncv@slot
+\ExplSyntaxOn
+\cs_new:Npn \ncv@cells #1 {
+  \int_div_truncate:nn
+    { \dim_to_decimal_in_sp:n { #1 + \natexgrid - 1sp } }
+    { \dim_to_decimal_in_sp:n { \natexgrid } }
+}
+\ExplSyntaxOff
+\newcommand{\ncv@cell}[3]{%
+  \advance\ncv@index by 1
+  \sbox\ncv@item{\ncv@singleline{Contact \the\ncv@index}%
+    \color{natexMute}\ncv@icon{#1}\ncv@centertext{#2}{#3}}%
+  \ncv@slot=\dimexpr\natexgrid*\ncv@cells{\wd\ncv@item}\relax
+  \ifdim\ncv@slot>\linewidth
+    \ClassError{ncv}{Contact \the\ncv@index\space (#1) is wider than the profile}%
+      {Shorten this contact or omit the photo.}%
+  \else
+    \ifdim\dimexpr\wd\ncv@current+\natexgrid+\ncv@slot\relax>\linewidth
+      \ncv@breaktrue
+    \fi
+    \ifncv@break
+      \ifvoid\ncv@current\else
+        \ifvoid\ncv@previous\else
+          \ClassError{ncv}{Contact \the\ncv@index\space (#1) exceeds two rows}%
+            {Remove a manual break or shorten the contact list.}%
+        \fi
+        \setbox\ncv@previous=\box\ncv@current
+      \fi
+      \ncv@breakfalse
+    \fi
+    \setbox\ncv@current=\hbox{%
+      \ifvoid\ncv@current\else\unhbox\ncv@current\kern\natexgrid\fi
+      \ncv@guide{\ncv@slot}{\ncv@rowheight}{\ncv@rowdepth}%
+      \hbox to \ncv@slot{\box\ncv@item\hfil}}%
+  \fi}
+% Overlay the frame inside the photo so its dimensions stay on the grid.
+\newcommand{\ncv@portrait}{%
+  % Fit a 3:4 viewport. Preserve the top of tall portraits and center wide ones.
+  \sbox\@tempboxa{\includegraphics{\ncv@photo}}%
+  \dimen@=\dimexpr\ht\@tempboxa-\wd\@tempboxa*4/3\relax
+  \ifdim\dimen@>0pt
+    \edef\ncv@trim{0pt \the\dimen@\space 0pt 0pt}%
+  \else
+    \dimen@=\dimexpr-\dimen@*3/8\relax
+    \edef\ncv@trim{\the\dimen@\space 0pt \the\dimen@\space 0pt}%
+  \fi
+  \edef\ncv@crop{\noexpand\includegraphics[trim=\ncv@trim,clip,
+    width=3.75\noexpand\natexgrid,height=5\noexpand\natexgrid]}%
+  \sbox\@tempboxa{\ncv@crop{\ncv@photo}}%
+  \usebox\@tempboxa
+  \llap{\color{black!35}\fboxrule=.4pt\fboxsep=-\fboxrule
+    \fbox{\phantom{\usebox\@tempboxa}}}}
+\newdimen\ncv@rowheight
+\newdimen\ncv@rowdepth
+\newcommand{\ncv@profilefont}[2]{%
+  \ncv@rowheight=#2\relax
+  \ncv@rowdepth=\dimexpr\ncv@rowheight/2\relax
+  \fontsize{#1}{\ncv@rowheight}\selectfont}
+\newbox\ncv@rowbox
+\newcommand{\ncv@profilerow}[2]{%
+  \setbox\ncv@rowbox=\hbox{\ncv@singleline{#1}#2}%
+  \ifdim\wd\ncv@rowbox>\linewidth
+    \ClassError{ncv}{#1 is wider than the profile}{Shorten #1 or omit the photo.}%
+  \fi
+  % A portrait keeps all four row slots. Otherwise omit unused rows.
+  \ifx\ncv@photo\@empty
+    \ifdim\wd\ncv@rowbox>\z@ \ncv@emitrow\fi
+  \else
+    \ncv@emitrow
+  \fi}
+\newcommand{\ncv@emitrow}{%
+  \hbox to \linewidth{%
+    \ncv@guide{\linewidth}{\ncv@rowheight}{\ncv@rowdepth}%
+    \ht\ncv@rowbox=\dimexpr\ncv@rowheight-\ncv@rowdepth\relax
+    \dp\ncv@rowbox=\ncv@rowdepth
+    \box\ncv@rowbox\hfil}}
+\newbox\ncv@profilebox
+\newcommand{\ncv@renderprofile}{%
+  \setbox\ncv@profilebox=\hbox to \linewidth{%
+    \vbox{\offinterlineskip
+      \ifx\ncv@photo\@empty\else\advance\linewidth by -5\natexgrid\fi
+      {\ncv@profilefont{21pt}{1.5\natexgrid}\bfseries
+       \ncv@profilerow{Name}{\ncv@centertext{H}{\ncv@name}}}%
+      \ncv@profilefont{12pt}{1.5\natexgrid}%
+      \ncv@profilerow{Role and location}{\ncv@identity}%
+      \ncv@profilefont{10pt}{\natexgrid}\ttfamily\urlstyle{same}%
+      \ncv@contacts
+      \ncv@profilerow{Contacts}{\box\ncv@previous}%
+      \ncv@profilerow{Contacts}{\box\ncv@current}%
+      \kern0pt}%
+    \hfil
+    \ifx\ncv@photo\@empty\else
+      \ncv@guide{3.75\natexgrid}{5\natexgrid}{0pt}%
+      \ncv@portrait
+    \fi}%
+  \ncv@markprofile{\ht\ncv@profilebox}%
+  \hbox{\ncv@guide{\linewidth}{\ht\ncv@profilebox}{0pt}\box\ncv@profilebox}%
+  % The profile already ends at a full row boundary.
+  \prevdepth=\dp\strutbox
+  \addvspace{\ncv@profilegap}}
+
+\newcommand{\ncv@unsupported}[1]{%
+  \ClassError{ncv}{\string#1 is not supported}{Use \string\section\space or \string\entry.}}
+\RenewDocumentCommand{\subsection}{s o m}{\ncv@unsupported{\subsection}}
+\RenewDocumentCommand{\subsubsection}{s o m}{\ncv@unsupported{\subsubsection}}
+% Keep a heading with its first body line, but allow a break between
+% independent entries. A penalty before the gap discards it at page top.
+\newif\ifncv@afterentry
+\newdimen\ncv@headingheight
+\newcommand{\ncv@beforeheading}[2]{%
+  \par
+  % Count only headings that cannot break away from the next body row.
+  \if@nobreak
+    \ifncv@afterentry
+      \removelastskip\penalty\z@
+      \ncv@headingheight=\z@
+    \fi
+  \else
+    \ncv@headingheight=\z@
+  \fi
+  \advance\ncv@headingheight by \dimexpr#2+\ncv@entrygap\relax
+  \addvspace{#1}}
+\RenewDocumentCommand{\section}{s o m}{%
+  \ncv@required{section title}{#3}%
+  \ncv@beforeheading{\ncv@sectiongap}{\ncv@sectionheight}\ncv@afterentryfalse%
+  % Finish a short final text line at the normal strut depth. The title
+  % provides its own full-height strut, so suppress interline glue here.
+  \ifdim\prevdepth> -1000pt
+    \ifdim\prevdepth<\dp\strutbox
+      \vskip\dimexpr\dp\strutbox-\prevdepth\relax
+    \fi
+  \fi
+  \nointerlineskip
+  {\fontsize{14pt}{\ncv@sectionheight}\selectfont\bfseries
+   \sbox\@tempboxa{\ncv@singleline{Section title}\strut #3\kern\natexgrid}%
+   \ifdim\dimexpr\wd\@tempboxa+3\natexgrid\relax>\linewidth
+     \ClassError{ncv}{Section title is too wide}{Leave room for a one-cell gap and a three-cell divider.}%
+   \fi
+   \noindent\ncv@guide{\linewidth}{\baselineskip}{\dp\strutbox}%
+   \usebox\@tempboxa\nobreak
+   {\color{black!35}\leaders\hrule height .36em depth -.33em\hfill}\null\par}%
+  % Start the following body line using normal text metrics.
+  \prevdepth=\dp\strutbox
+  \nobreak\vskip\ncv@entrygap\@afterheading}
+
+\pgfkeys{/ncv/entry/.is family,/ncv/entry/.cd,
+  title/.store in=\ncv@title, title/.value required,
+  subtitle/.store in=\ncv@subtitle,
+  date/.store in=\ncv@date,
+  location/.store in=\ncv@location}
+\ExplSyntaxOn
+\newcommand{\entry}[1]{%
+  \pgfkeys{/ncv/entry/.cd,title={},subtitle={},date={},location={},#1}
+  \tl_if_blank:VTF \ncv@title
+    {\ClassError{ncv}{Missing~entry~title}{Set~title={...}~inside~\string\entry.}}
+    {\ncv@renderentry}
+}
+\ExplSyntaxOff
+% Reserve the actual width of the metadata and a one-cell gutter.
+\newcommand{\ncv@entrymeta}{%
+  \fontsize{10pt}{\natexgrid}\selectfont\leavevmode\color{natexMute}%
+  \ncv@location
+  \ifx\ncv@location\@empty\else
+    \ifx\ncv@date\@empty\else\hspace{\natexgrid}\fi
+  \fi
+  \ncv@date}
+\newbox\ncv@entryleft
+\newbox\ncv@entryright
+\newcommand{\ncv@renderentry}{%
+  \ncv@beforeheading{\ncv@entrygap}{\natexgrid}\ncv@afterentrytrue
+  \sbox\ncv@entryright{\ncv@singleline{Entry metadata}\ncv@entrymeta}%
+  \ifdim\wd\ncv@entryright>12\natexgrid
+    \ClassError{ncv}{Entry metadata exceeds 12 cells}{Shorten the date or location.}%
+  \fi
+  \sbox\ncv@entryleft{%
+    \ncv@singleline{Entry title}%
+    \ifdim\wd\ncv@entryright>\z@
+      \advance\linewidth by -\dimexpr\wd\ncv@entryright+\natexgrid\relax
+    \fi
+    \strut\textbf{\ncv@title}%
+    \ifx\ncv@subtitle\@empty\else\kern\natexgrid\ncv@subtitleitems\fi
+    \ifdim\wd\ncv@entryright>\z@\kern\natexgrid\fi}%
+  \ifdim\dimexpr\wd\ncv@entryleft+\wd\ncv@entryright\relax>\linewidth
+    \ClassError{ncv}{Entry is too wide}{Shorten the title, subtitle, date or location.}%
+  \fi
+  \sbox\@tempboxa{\hbox to\linewidth{\box\ncv@entryleft\hfill\box\ncv@entryright}}%
+  \ifdim\dimexpr\ht\@tempboxa+\dp\@tempboxa\relax>\natexgrid
+    \ClassError{ncv}{Entry exceeds one row}{Remove oversized content from the entry.}%
+  \fi
+  \noindent\usebox\@tempboxa\par
+  \nobreak\vskip\ncv@entrygap\@afterheading}
+% Only print the separator when both items stay on the same line.
+\newcommand{\ncv@separator}{%
+  \discretionary{}{}{\makebox[\natexgrid][c]{\textcolor{natexMute}{\textperiodcentered}}}}
+\ExplSyntaxOn
+\newcommand{\ncv@subtitleitems}{\exp_args:NV \ncv@items \ncv@subtitle {Subtitle}}
+\newcommand{\ncv@items}[2]{
+  \let\ncv@between\relax
+  \ncv@index=0\relax
+  \seq_set_split:Nnn \l_tmpa_seq {,} {#1}
+  \seq_map_inline:Nn \l_tmpa_seq {
+    \advance\ncv@index by 1\relax
+    \ncv@required{#2~item~\the\ncv@index}{##1}
+    \ncv@between
+    \let\ncv@between\ncv@separator
+    \sbox\@tempboxa{\ncv@singleline{#2~item~\the\ncv@index}##1}
+    \ifdim\wd\@tempboxa>\linewidth
+      \ClassError{ncv}{#2~item~\the\ncv@index\space is~too~wide}
+        {Shorten~this~item~or~split~it~with~an~English~comma.}
+    \else
+      \usebox\@tempboxa
+    \fi
+  }
+}
+\ExplSyntaxOff
+\newsavebox{\ncv@skillbox}
+\newcommand{\cvitem}[2]{%
+  \ncv@required{CV label}{#1}%
+  \par
+  \if@nobreak\else\ncv@headingheight=\z@\fi
+  \noindent
+  \sbox\@tempboxa{\ncv@singleline{CV label}\strut\textbf{#1}}%
+  \dimen@=\dimexpr\linewidth-\wd\@tempboxa-\natexgrid\relax
+  \ifdim\dimen@>\z@\else
+    \ClassError{ncv}{CV label is too wide}{Leave room for a one-cell gap and the items.}%
+  \fi
+  \usebox\@tempboxa\kern\natexgrid%
+  \sbox\ncv@skillbox{\parbox[t]{\dimen@}{\raggedright\strut\ncv@items{#2}{CV}\strut}}%
+  \ifdim\dimexpr\ncv@headingheight+\ht\ncv@skillbox+\dp\ncv@skillbox\relax>\textheight
+    \ClassError{ncv}{CV item exceeds one page}{Split the list into shorter \string\cvitem\space groups.}%
+  \else
+    \usebox\ncv@skillbox
+  \fi\par}
+
+% Optional inline fields leave ordinary \item text untouched.
+\ExplSyntaxOn
+\cs_new_protected:Npn \ncv@pubtext #1 {
+  #1
+  \exp_args:Nne \regex_match:nnF { [.!?。！？] [\s\x{7D}]* \Z }
+    { \tl_to_str:n {#1} } { . }
+}
+\ExplSyntaxOff
+\newcounter{ncvpublication}
+\newenvironment{publications}{%
+  \begin{list}{\nmute{[\arabic{ncvpublication}]}}{%
+    \usecounter{ncvpublication}%
+    \labelwidth=\natexgrid
+    \labelsep=.25\natexgrid
+    \leftmargin=\dimexpr\labelwidth+\labelsep\relax
+    \topsep=\z@ \partopsep=\z@ \parsep=\z@
+    \itemsep=\ncv@entrygap
+    \def\makelabel##1{##1\hfil}}%
+  \def\author##1{\ncv@pubtext{##1}\space\ignorespaces}%
+  \def\title##1{\textbf{\ncv@pubtext{##1}}\space\ignorespaces}%
+  \def\source##1{\nmute{\ncv@pubtext{##1}}\space\ignorespaces}%
+  \raggedright\interlinepenalty=\@M
+}{\end{list}}

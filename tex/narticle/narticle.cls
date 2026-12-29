@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}[2025-06-01]
-\ProvidesClass{narticle}[2026/12/28 Grid-based bilingual articles]
+\ProvidesClass{narticle}[2026/12/28 v0.1.0 Grid-based bilingual articles]
 \input{natex-options.def}
 \newif\ifnarticle@chinese
 \DeclareOption{language=zh}{\narticle@chinesetrue}
@@ -30,20 +30,7 @@
 \RequirePackage{geometry}
 \RequirePackage{xcolor}
 \input{natex-grid.def}
-\input{natex-fonts.def}
-\newcommand{\natex@wenkai}[1]{%
-  \setCJKmainfont{LXGWWenKai-Light.ttf}[#1BoldFont=LXGWWenKai-Medium.ttf,AutoFakeSlant=.18]%
-  \xeCJKsetup{AutoFallBack=true}%
-  \setCJKfallbackfamilyfont{\CJKrmdefault}[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}
-\newcommand{\natex@fontset@fandol}{%
-  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]}
-\newcommand{\natex@fontset@custom}{}
-\def\narticle@custom{custom}
-\ifx\natex@fontset\narticle@custom\else
-  \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
-  \setCJKmonofont{FandolFang-Regular.otf}
-\fi
-\csname natex@fontset@\natex@fontset\endcsname
+\input{natex-print-fonts.def}
 \input{narticle-layout.def}
 \input{narticle-style.def}
 \RequirePackage[hidelinks]{hyperref}

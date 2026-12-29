@@ -28,7 +28,7 @@ def run_suite(work, env, package):
     check_overflow(work, env)
     shutil.copytree(ROOT / "docs/nbeamer/figures", work / "figures")
     core_example = ROOT / "docs/nbeamer/nbeamer.tex"
-    compile_case(core_example, work, env)
+    compile_case(core_example, work, env, passes=2)
     run([*CHECK, "nbeamer.pdf"], work, env)
     check_pages(work, env)
     check_navigation_width(work, env)
