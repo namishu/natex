@@ -1,0 +1,13 @@
+\documentclass{ncv}
+\begin{document}
+\let\originalauthor\author
+\let\originaltitle\title
+\begin{publications}
+  \item \author{\nemph{Alex}}\title{Reading?}\source{Journal (2025).}
+  \item Lee (2024), \textit{Notes} -- manuscript
+  \item \author{Kim.} \title{Layout} \source{Review}
+\end{publications}
+\ifx\author\originalauthor\else\errmessage{Author escaped}\fi
+\ifx\title\originaltitle\else\errmessage{Title escaped}\fi
+\ifdefined\source\errmessage{Source escaped}\fi
+\end{document}

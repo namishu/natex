@@ -4,7 +4,7 @@ import pymupdf as pdf
 
 from support.compile import compile_case
 from support.environment import run
-from support.pdf import CHECK
+from support.pdf import BOUNDS, CHECK
 
 
 def check_overflow(work, env):
@@ -12,12 +12,15 @@ def check_overflow(work, env):
     compile_case(source, work, env)
     path = work / "overflow.pdf"
     original = path.read_bytes()
-    log = run([*CHECK, path], work, env, expected=1)
-    assert path.read_bytes() == original
-    assert "checked 4/4 pages" in log, log
-    warnings = [line for line in log.splitlines() if "ink outside layout" in line]
-    for line, (page, side) in zip(warnings, [(2, "right"), (3, "left"), (4, "bottom")], strict=True):
-        assert f"page {page}," in line and side in line, log
+    for command, expected in ((BOUNDS, 0), (CHECK, 1)):
+        log = run([*command, path], work, env, expected=expected)
+        assert path.read_bytes() == original
+        if command == CHECK:
+            assert "checked 4/4 pages" in log, log
+        warnings = [line for line in log.splitlines() if "ink outside layout" in line]
+        sides = [(2, "right"), (3, "left"), (4, "bottom")]
+        for line, (page, side) in zip(warnings, sides, strict=True):
+            assert f"Class narticle Warning: page {page}," in line and side in line, log
     with pdf.open() as blank:
         blank.new_page()
         blank.save(work / "untagged.pdf")

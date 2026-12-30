@@ -3,15 +3,19 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile
 
+from support.checks import run_checks
 from support.environment import run, seed_fonts
+from .test_rollback import check_rollback
 from .test_ownership import check_conflicts, check_fonts
 
 
 def run_suite(work, env, package):
+    checks = (check_conflicts, check_fonts, check_rollback, check_lifecycle)
+    run_checks(__name__, checks, work, env, [sys.executable, package], package)
+
+
+def check_lifecycle(work, env, cli, package):
     tree = work / "texmf"
-    cli = [sys.executable, package]
-    check_conflicts(work, env, cli, package)
-    check_fonts(work, env, cli, package)
     options = ["--from-dir", str(package.parent), "--texmfhome", str(tree)]
     info = run(cli + ["status"], work, env)
     assert "no installation manifest" in info and not tree.exists()

@@ -1,0 +1,20 @@
+\documentclass{ncv}
+\begin{document}
+\section{\hspace{25\natexgrid}}
+\entry{title={\hspace{16\natexgrid}},date={\hspace{12\natexgrid}}}
+\newpage
+\newcount\i
+\loop\advance\i by 1\entry{title={Entry \the\i}}\ifnum\i<35\repeat
+\newpage
+\newcommand{\fillpage}{\loop\ifdim\pagetotal<40\natexgrid Filler\par\repeat}
+\fillpage
+\entry{title={Position}}
+Description
+\newpage
+\fillpage
+\entry{title={List}}
+\begin{itemize}\item Bullet\end{itemize}
+\newpage
+\fillpage
+\cvitem{Group}{\makebox[90mm]{Alpha},\makebox[90mm]{Beta},\makebox[90mm]{Gamma}}
+\end{document}

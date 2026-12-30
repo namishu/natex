@@ -1,0 +1,13 @@
+\documentclass{ncv}
+\begin{document}
+\makeatletter
+\setbox0=\hbox{\small\ncv@separator}
+\ifdim\wd0=\natexgrid\else\errmessage{Small separator width changed}\fi
+\setbox0=\hbox{\Large\ncv@separator}
+\ifdim\wd0=\natexgrid\else\errmessage{Large separator width changed}\fi
+\makeatother
+\entry{title={Studio}, subtitle={{Art, Design}, MA}}
+\begin{minipage}{40mm}
+\cvitem{X}{Alpha, Beta, {Gamma, Delta}}
+\end{minipage}
+\end{document}

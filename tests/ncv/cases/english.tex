@@ -1,0 +1,20 @@
+\documentclass[language=en]{ncv}
+\natexsetup{grid=true,boxes=true}
+\begin{document}
+\begin{profile}
+  \name{Alex Lee}
+\end{profile}
+\ifdefined\location\errmessage{Profile fields escaped their scope}\fi
+\section{Education}
+\entry{date={2025}, subtitle={Design}, location={London}, title={University}}
+\alert{Honours} \nmute{Note} \nemph{Award}
+\cvitem{Skills}{Python, Julia}
+\entry{date={2023}, title={Numerical methods}}
+Description
+\loop\ifdim\pagetotal<41\natexgrid
+  Filler\par
+\repeat
+\section{Work}
+\entry{date={2026}, title={Analyst}}
+Summary
+\end{document}

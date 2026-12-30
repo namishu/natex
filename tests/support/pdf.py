@@ -4,7 +4,8 @@ import pymupdf as pdf
 
 from support.environment import ROOT
 
-CHECK = [sys.executable, str(ROOT / "tools/check_bounds.py"), "--strict"]
+BOUNDS = [sys.executable, str(ROOT / "tools/check_bounds.py")]
+CHECK = [*BOUNDS, "--strict"]
 
 
 def test_asset(path, width, height):

@@ -8,7 +8,7 @@ from support.compile import compile_case
 from support.environment import find_font
 
 
-def check_sources(work):
+def check_sources(work, env):
     # Simulate an offline machine, then a corrupt cache and a valid TeX lookup.
     name = "fixture.ttf"
     expected = hashlib.sha256(b"fixture").hexdigest()
@@ -36,7 +36,6 @@ def check_sources(work):
 
 
 def check_fonts(work, env):
-    check_sources(work)
     tree = work / "texmf"
     fonts = tree / "fonts/truetype/natex"
     for cls in ("narticle", "ncv", "nbeamer"):
