@@ -1,17 +1,8 @@
-% Center the whole cells on A4. The remaining paper is split equally.
-\setlength{\natex@gridunit}{6mm}
-\ExplSyntaxOn
-\cs_new_eq:NN \narticle@bp \dim_to_decimal_in_bp:n
-\cs_new:Npn \narticle@cells #1
-  { \int_div_truncate:nn { \dim_to_decimal_in_sp:n {#1} }
-                          { \dim_to_decimal_in_sp:n {\natex@gridunit} } }
-\edef\narticle@cols{\narticle@cells\paperwidth}
-\edef\narticle@rows{\narticle@cells\paperheight}
-\ExplSyntaxOff
+\input{natex-a4.def}
 \newlength{\narticle@margin}
 \setlength{\narticle@margin}{4\natexgrid}
-\geometry{width=\dimexpr\narticle@cols\natexgrid-2\narticle@margin\relax,
-  height=\dimexpr\narticle@rows\natexgrid-2\narticle@margin\relax,
+\geometry{width=\dimexpr\natex@cols\natexgrid-2\narticle@margin\relax,
+  height=\dimexpr\natex@rows\natexgrid-2\narticle@margin\relax,
   centering,headheight=2\natexgrid,headsep=\natexgrid,footskip=2\natexgrid}
 \raggedbottom
 \AddToHook{shipout/background}{%
@@ -19,19 +10,11 @@
   % Page coordinates in bp, measured from the upper left. Keep diagnostics
   % independent of the current grid size and of whether guides are visible.
   \special{pdf:put @thispage << /NArticleLayout [
-    \narticle@bp{1in+\hoffset+\oddsidemargin} \narticle@bp{\textwidth}
-    \narticle@bp{1in+\voffset+\topmargin} \narticle@bp{\headheight}
-    \narticle@bp{\headsep} \narticle@bp{\textheight} \narticle@bp{\footskip}] >>}%
-  \special{pdf:code /NArticleGuides BMC}%
-  \setlength{\unitlength}{\natexgrid}%
-  \ifnatex@defaultgrid
-    \color{black!15}\linethickness{.2pt}%
-    \edef\narticle@x{\the\dimexpr(\paperwidth-\narticle@cols\unitlength)/2\relax}%
-    \edef\narticle@y{\the\dimexpr(\narticle@rows\unitlength-\paperheight)/2\relax}%
-    \put(\narticle@x,\narticle@y){%
-      \multiput(0,0)(1,0){\numexpr\narticle@cols+1\relax}{\line(0,-1){\narticle@rows}}%
-      \multiput(0,0)(0,-1){\numexpr\narticle@rows+1\relax}{\line(1,0){\narticle@cols}}}%
-  \fi
+    \natex@bp{1in+\hoffset+\oddsidemargin} \natex@bp{\textwidth}
+    \natex@bp{1in+\voffset+\topmargin} \natex@bp{\headheight}
+    \natex@bp{\headsep} \natex@bp{\textheight} \natex@bp{\footskip}] >>}%
+  \natex@beginguides%
+  \natex@drawgrid
   \ifnatex@defaultboxes
     \color{black!50}\linethickness{.4pt}%
     % Draw relative to the actual upper left corner of the text area.
@@ -40,7 +23,7 @@
       \put(0,-\textheight){\framebox(\textwidth,\textheight){}}%
       \put(0,-\textheight-\footskip-.5\headheight){\framebox(\textwidth,\headheight){}}}%
   \fi
-  \special{pdf:code EMC /NArticleGuidesEnd MP}%
+  \natex@endguides%
   \endgroup}
 % Store tokens without expansion so page numbers and marks resolve at shipout.
 \pgfkeys{/natex/.cd,

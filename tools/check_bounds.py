@@ -100,8 +100,8 @@ def article_overflow(page, layout):
     right = left + width
     # Suppress grid and box strokes in memory only. Preserve graphics state.
     data = page.read_contents()
-    data = data.replace(b"/NArticleGuides BMC", b"q 0 0 0 0 re W n")
-    data = data.replace(b"EMC /NArticleGuidesEnd MP", b"Q")
+    data = data.replace(b"/NatexGuides BMC", b"q 0 0 0 0 re W n")
+    data = data.replace(b"EMC /NatexGuidesEnd MP", b"Q")
     doc = page.parent
     ref = doc.get_new_xref()
     doc.update_object(ref, "<<>>")
@@ -130,7 +130,7 @@ def article_overflow(page, layout):
 
 def main(path, strict):
     clipped = False
-    checked = 0
+    checked = exempt = 0
     with pdf.open(path) as doc:
         for page in doc:
             kind, value = doc.xref_get_key(page.xref, "NArticleLayout")
@@ -150,6 +150,12 @@ def main(path, strict):
                 continue
             kind, value = doc.xref_get_key(page.xref, "NBeamerBody")
             if kind != "array":
+                role = doc.xref_get_key(page.xref, "NBeamerPage")
+                if role in (("name", "/Title"), ("name", "/Contents"), ("name", "/Section")):
+                    exempt += 1
+                elif strict:
+                    print(f"page {page.number+1}: missing natex layout or unknown page type", file=sys.stderr)
+                    clipped = True
                 continue
             checked += 1
             bounds = pdf.Rect(*map(float, value.strip("[]").split()))
@@ -163,9 +169,8 @@ def main(path, strict):
                       f"({title or 'untitled'}): body clipped: {detail}", file=sys.stderr)
 
         if strict:
-            print(f"{path}: checked {checked}/{len(doc)} pages")
-            if not checked:
-                print("No natex layout information found.", file=sys.stderr)
+            print(f"{path}: checked {checked}/{len(doc)} pages, {exempt} exempt")
+            if not len(doc):
                 return True
     return clipped
 

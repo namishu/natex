@@ -1,0 +1,48 @@
+\documentclass[check=strict]{nbeamer}
+\usepackage{nbeamer-images}
+\newcommand{\sequence}[1]{%
+  先求和，再取平均值。
+  \[
+    #1
+  \]
+  \begin{enumerate}
+    \item Alpha
+    \item Beta
+  \end{enumerate}
+  \begin{figure}
+    \includegraphics[height=\natexgrid]{wide.png}
+  \end{figure}
+  Finish}
+\newcommand{\twolines}{\begin{aligned}
+  s &= a+b \\
+  m &= \frac{s}{2}
+\end{aligned}}
+\begin{document}
+\begin{frame}{Single}
+  \sequence{s=a+b}
+\end{frame}
+\begin{frame}{Aligned}
+  \sequence{\twolines}
+\end{frame}
+\begin{frame}{Column}
+  \begin{columns}
+    \begin{column}{.7\linewidth}
+      \sequence{\twolines}
+    \end{column}
+  \end{columns}
+\end{frame}
+\begin{frame}{Minipage}
+  \begin{minipage}[t]{.7\linewidth}
+    \sequence{\twolines}
+  \end{minipage}
+\end{frame}
+\begin{frame}{Grid}
+  \begin{figure}
+    \includegraphics[height=\natexgrid]{wide.png}
+  \end{figure}
+  \begin{nimagegrid}[rows=1,columns=4,height=7]
+    \nimage{wide.png}\nimage{wide.png}\nimage{wide.png}\nimage{wide.png}
+  \end{nimagegrid}
+  Finish
+\end{frame}
+\end{document}

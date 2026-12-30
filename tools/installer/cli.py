@@ -237,6 +237,36 @@ def prepare_fonts(root, stage):
     return files
 
 
+def install_target(args):
+    """Run the selected release's own installer before taking any tree lock."""
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        if args.from_dir:
+            archive = (args.from_dir / "natex").resolve()
+        else:
+            if not args.repo:
+                raise ValueError("Supply --repo OWNER/REPOSITORY or --from-dir DIST")
+            print("Downloading natex installer...", flush=True)
+            archive = work / "natex"
+            if shutil.which("gh") and subprocess.run(
+                ["gh", "auth", "status", "--active"], capture_output=True
+            ).returncode == 0:
+                subprocess.run(["gh", "release", "download", *([args.version] if args.version else []),
+                                "--repo", args.repo, "--pattern", "natex", "--dir", str(work)], check=True)
+            else:
+                release = "download/" + quote(args.version, safe="") if args.version else "latest/download"
+                download(f"https://github.com/{args.repo}/releases/{release}/natex", archive)
+        with ZipFile(archive) as bundle:
+            if "install-api" not in bundle.namelist() or bundle.read("install-api") != b"1":
+                raise ValueError("Incompatible installer. Download the target release and run install directly.")
+        command = [sys.executable, "-I", archive, "install"]
+        if args.texmfhome:
+            command.extend(["--texmfhome", args.texmfhome])
+        if not args.with_deps:
+            command.append("--no-deps")
+        return subprocess.run(command).returncode
+
+
 def install(args):
     if not all(shutil.which(tool) for tool in ("kpsewhich", "xelatex")):
         raise ValueError("Installation failed: install TeX Live and add its bin directory to PATH first.")
@@ -250,29 +280,15 @@ def install(args):
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         work = Path(tmp)
         archive = Path(sys.argv[0]).resolve()
-        if args.from_dir:
-            archive = args.from_dir / "natex"
-        elif args.command == "update" or args.version or args.repo != DEFAULT_REPO:
-            if not args.repo:
-                raise ValueError("Supply --repo OWNER/REPOSITORY or --from-dir DIST")
-            print("Downloading natex installer...", flush=True)
-            archive = work / "natex"
-            if shutil.which("gh") and subprocess.run(
-                ["gh", "auth", "status", "--active"], capture_output=True
-            ).returncode == 0:
-                subprocess.run(["gh", "release", "download", *([args.version] if args.version else []),
-                                "--repo", args.repo, "--pattern", "natex", "--dir", str(work)], check=True)
-            else:
-                release = "download/" + quote(args.version, safe="") if args.version else "latest/download"
-                download(f"https://github.com/{args.repo}/releases/{release}/natex", archive)
         print("Preparing template files...", flush=True)
         stage = work / "stage"
         with ZipFile(archive) as bundle:
-            files = package_files(bundle.read(MANIFEST.as_posix()).decode())
+            manifest = bundle.read("payload/files.txt")
+            files = package_files(manifest.decode())
             for file in files:
                 target = stage / file
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(bundle.read(file.as_posix()))
+                target.write_bytes(manifest if file == MANIFEST else bundle.read(file.as_posix()))
         lock = root / ".natex-install.lock"
         lock.mkdir()
         try:
@@ -303,10 +319,10 @@ def main():
         action = actions.add_parser(name)
         action.add_argument("--no-deps", dest="with_deps", action="store_false",
                             help="Check TeX packages without installing missing dependencies")
-        action.add_argument("--repo", default=DEFAULT_REPO)
+        action.add_argument("--repo", default=DEFAULT_REPO, help="Trusted GitHub repository providing the installer to run")
         source = action.add_mutually_exclusive_group()
         source.add_argument("--version", help="GitHub release tag (default: latest)")
-        source.add_argument("--from-dir", type=Path, help="Local release assets")
+        source.add_argument("--from-dir", type=Path, help="Trusted local directory containing the installer to run")
         action.add_argument("--texmfhome", type=Path)
     info = actions.add_parser("status", help="Show installation paths and TeX file lookup results")
     info.add_argument("--texmfhome", type=Path, help="Inspect a custom installation directory")
@@ -318,6 +334,8 @@ def main():
             status(args)
         elif args.command == "uninstall":
             uninstall(args)
+        elif args.from_dir or args.command == "update" or args.version or args.repo != DEFAULT_REPO:
+            sys.exit(install_target(args))
         else:
             install(args)
     except (OSError, HTTPException, ValueError, KeyError, BadZipFile, subprocess.CalledProcessError) as error:

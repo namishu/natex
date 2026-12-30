@@ -1,0 +1,110 @@
+% The body grid has one line height and two independent vertical gaps.
+\newcommand*{\nbeamer@lineheight}{\natex@gridunit}
+\newcommand*{\nbeamer@blockgap}{\natex@gridunit}
+\newcommand*{\nbeamer@itemgap}{.5\natex@gridunit}
+\newcommand{\nbeamer@gridbaseline}{\fontsize{\f@size}{\nbeamer@lineheight}\selectfont}
+\AtBeginEnvironment{beamer@framepauses}{%
+  \nbeamer@gridbaseline
+  \parskip=\nbeamer@blockgap}
+% A top container starts at a known edge, with its first text baseline
+% three quarters of a row below it. Nested lists and verbatim own their spacing.
+\newif\ifnbeamer@firstparagraph
+\newcommand{\nbeamer@startbody}{%
+  \prevdepth=\nbeamer@baselinedepth
+  \parskip=\nbeamer@blockgap
+  \nbeamer@firstparagraphtrue
+  \@setminipage}
+\AddToHook{para/begin}{\ifnbeamer@firstparagraph\global\nbeamer@firstparagraphfalse\fi}
+
+% Treat \[...\] (amsmath's equation*) as a separate paragraph. Its
+% neighbours supply the normal paragraph gap, even for consecutive displays.
+\AtBeginEnvironment{equation*}{%
+  \ifbeamer@inframe
+    \par\noindent
+    \abovedisplayskip=0pt \abovedisplayshortskip=0pt
+    \belowdisplayskip=0pt \belowdisplayshortskip=0pt
+  \fi}
+\AfterEndEnvironment{equation*}{\ifbeamer@inframe\par\fi}
+
+% Non-paragraph boxes request the same gap explicitly.
+\newcommand*{\nbeamer@beforeblockskip}{\ifnbeamer@firstparagraph 0pt\else\nbeamer@blockgap\fi}
+\newcommand{\nbeamer@beginbox}{%
+  \par\addvspace{\nbeamer@beforeblockskip}\nointerlineskip}
+\newcommand{\nbeamer@floatspacing}{%
+  \nbeamer@beginbox
+  \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parskip}{0pt}}
+\AtBeginEnvironment{table}{\nbeamer@floatspacing}
+\AtBeginEnvironment{figure}{\nbeamer@floatspacing}
+% Resume the grid at the bottom edge of uncaptioned graphics and tables.
+% Captions already provide a text baseline for the following paragraph.
+\newcommand{\nbeamer@floatend}{\par\prevdepth=\nbeamer@baselinedepth}
+\AddToHook{cmd/caption/before}{\let\nbeamer@floatend\relax}
+\AtEndEnvironment{table}{\nbeamer@floatend}
+\AtEndEnvironment{figure}{\nbeamer@floatend}
+\newcommand{\nbeamer@tablefont}{%
+  \usebeamerfont{table body}\nbeamer@gridbaseline
+  \setlength{\tabcolsep}{.5\natex@gridunit}%
+  \setbox\strutbox=\hbox{\vrule width 0pt height \nbeamer@firstbaseline depth \nbeamer@baselinedepth}}
+\AtBeginEnvironment{tabular}{\nbeamer@tablefont}
+\AtBeginEnvironment{tabular*}{\nbeamer@tablefont}
+\setlength{\abovecaptionskip}{\nbeamer@blockgap}
+\setlength{\belowcaptionskip}{0pt}
+
+% Other list-based environments retain their normal first-level separation.
+\newcommand{\nbeamer@firstlistsep}{\nbeamer@blockgap}
+\newcommand{\nbeamer@listspacing}[1]{%
+  \ifboolexpr{test {\ifdefstring{\@currenvir}{enumerate}} or test {\ifdefstring{\@currenvir}{itemize}}}%
+    {\setlength{\itemsep}{\nbeamer@itemgap}}%
+    {\setlength{\itemsep}{\nbeamer@blockgap}}%
+  \setlength{\topsep}{#1}%
+  \setlength{\parsep}{0pt}\setlength{\partopsep}{0pt}}
+\appto\@listi{\nbeamer@listspacing{\nbeamer@firstlistsep}}
+\let\@listI\@listi
+\appto\@listii{\nbeamer@listspacing{\nbeamer@blockgap}}
+\appto\@listiii{\nbeamer@listspacing{\nbeamer@blockgap}}
+
+\BeforeBeginEnvironment{block}{\par}
+\BeforeBeginEnvironment{alertblock}{\par}
+\BeforeBeginEnvironment{exampleblock}{\par}
+\newcommand{\nbeamer@bodyparagraphs}{\parskip=\nbeamer@blockgap}
+\addtobeamertemplate{proof begin}{}{\nbeamer@bodyparagraphs\ignorespaces}
+
+% A vtop reports depth from its FIRST baseline. Preserve the depth under
+% its last line separately, so the following baseline uses normal TeX glue.
+\newdimen\nbeamer@rowdepth
+\newdimen\nbeamer@rowtail
+\newdimen\nbeamer@lastdepth
+\let\nbeamer@pendingtail\relax
+\let\nbeamer@measuretail\relax
+\let\nbeamer@finishedmini\relax
+\newcommand{\nbeamer@columntail}{%
+  % T columns have a zero-height anchor, so their entire extent is depth.
+  \@tempdima=\dimexpr\ht\@tempboxa+\dp\@tempboxa\relax
+  \ifdim\@tempdima>\nbeamer@rowdepth
+    \global\nbeamer@rowdepth=\@tempdima
+    \global\nbeamer@rowtail=\nbeamer@lastdepth
+  \fi}
+\newcommand{\nbeamer@minitail}{%
+  \xdef\nbeamer@finishedmini{\noexpand\nbeamer@restoretail
+    {\the\dimexpr\ht\@tempboxa+\dp\@tempboxa-\nbeamer@firstbaseline\relax}%
+    {\the\nbeamer@lastdepth}}}
+\newcommand{\nbeamer@restoretail}[2]{%
+  \ifvmode\ifdim\prevdepth=#1\relax\prevdepth=#2\relax\fi\fi}
+% An ordinary paragraph may start with a minipage and continue with inline
+% text. Only a terminal vbox can supply the paragraph's outgoing baseline.
+\AddToHook{para/end}{\ifnum\lastnodetype=2\else\let\nbeamer@pendingtail\relax\fi}
+\newcommand{\nbeamer@finishparagraph}{\nbeamer@pendingtail\let\nbeamer@pendingtail\relax}
+\AddToHook{para/after}{\nbeamer@finishparagraph}
+\newcommand{\nbeamer@beginrow}{%
+  \edef\nbeamer@restorerow{\global\nbeamer@rowdepth=\the\nbeamer@rowdepth\relax
+    \global\nbeamer@rowtail=\the\nbeamer@rowtail\relax}%
+  \global\nbeamer@rowdepth=-1pt
+  \ifvmode
+    \nbeamer@ifnaturaltoprow{\ifnbeamer@firstparagraph\else\vskip\parskip\fi}%
+  \fi}
+\newcommand{\nbeamer@endrow}{%
+  \ifdim\nbeamer@rowdepth<0pt\else
+    \nbeamer@restoretail{\nbeamer@rowdepth}{\nbeamer@rowtail}%
+  \fi
+  \nbeamer@restorerow}
+\endinput

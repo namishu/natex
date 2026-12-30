@@ -40,13 +40,16 @@ def run_suite(work, env, package):
     # An older CLI must pick up new classes from the downloaded release.
     future = work / "future"
     future.mkdir()
-    manifest = "doc/latex/natex/files.txt"
+    manifest = "payload/files.txt"
     with ZipFile(package) as old, ZipFile(future / "natex", "w") as new:
         for name in old.namelist():
             data = old.read(name)
+            if name == "__main__.py":
+                data = b'print("Running future installer")\n' + data
             new.writestr(name, data + b"nexample.cls\n" if name == manifest else data)
         new.writestr("tex/latex/natex/nexample.cls", "% fixture")
-    run(cli + ["update", "--from-dir", str(future), "--texmfhome", str(tree)], work, env)
+    update = cli + ["update", "--from-dir", str(future), "--texmfhome", str(tree)]
+    assert "Running future installer" in run(update, work, env)
     extra_class = tree / "tex/latex/natex/nexample.cls"
     assert extra_class.exists()
     extra_class.unlink()
@@ -70,6 +73,21 @@ def run_suite(work, env, package):
     (corrupt / "natex").write_bytes(b"incomplete installer")
     assert "zip file" in run(cli + ["update", "--from-dir", str(corrupt),
                                     "--texmfhome", str(tree)], work, env, expected=1)
+    assert before_update == {p.relative_to(tree): p.read_bytes() for p in tree.rglob("*") if p.is_file()}
+    # Reject an unsupported protocol before running any code from the target.
+    with ZipFile(future / "natex", "w") as new:
+        new.writestr("install-api", "2")
+        new.writestr("__main__.py", "raise SystemExit(42)")
+    assert "Incompatible installer" in run(update, work, env, expected=1)
+    with ZipFile(package) as old, ZipFile(future / "natex", "w") as new:
+        assert "doc/latex/natex/files.txt" not in old.namelist()  # Block pre-API updaters.
+        for name in old.namelist():
+            data = old.read(name)
+            if name.endswith("/texlive-requirements.txt"):
+                data += b"\nnatex-missing-test-package\n"
+            new.writestr(name, data)
+    error = run(update + ["--no-deps"], work, env, expected=1)
+    assert "Missing TeX Live packages: natex-missing-test-package" in error
     assert before_update == {p.relative_to(tree): p.read_bytes() for p in tree.rglob("*") if p.is_file()}
     remove = cli + ["uninstall", "--texmfhome", str(tree)]
     extra = classes / "my-theme.sty"

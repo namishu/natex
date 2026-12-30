@@ -1,0 +1,25 @@
+% Center the whole cells on A4. The remaining paper is split equally.
+\setlength{\natex@gridunit}{6mm}
+\ExplSyntaxOn
+\cs_new_eq:NN \natex@bp \dim_to_decimal_in_bp:n
+\cs_new:Npn \natex@cells #1
+  { \int_div_truncate:nn { \dim_to_decimal_in_sp:n {#1} }
+                          { \dim_to_decimal_in_sp:n {\natex@gridunit} } }
+\edef\natex@cols{\natex@cells\paperwidth}
+\edef\natex@rows{\natex@cells\paperheight}
+\ExplSyntaxOff
+
+\newcommand{\natex@drawgrid}{%
+  \setlength{\unitlength}{\natexgrid}%
+  \ifnatex@defaultgrid
+    \color{black!15}\linethickness{.2pt}%
+    \edef\natex@x{\the\dimexpr(\paperwidth-\natex@cols\unitlength)/2\relax}%
+    \edef\natex@y{\the\dimexpr(\natex@rows\unitlength-\paperheight)/2\relax}%
+    \put(\natex@x,\natex@y){%
+      \multiput(0,0)(1,0){\numexpr\natex@cols+1\relax}{\line(0,-1){\natex@rows}}%
+      \multiput(0,0)(0,-1){\numexpr\natex@rows+1\relax}{\line(1,0){\natex@cols}}}%
+  \fi}
+
+\newcommand{\natex@beginguides}{\special{pdf:code /NatexGuides BMC}}
+\newcommand{\natex@endguides}{\special{pdf:code EMC /NatexGuidesEnd MP}}
+\endinput
