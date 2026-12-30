@@ -1,7 +1,6 @@
 name: Build and test
 on:
   push:
-    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -12,10 +11,13 @@ on:
         default: false
 permissions:
   contents: read
+concurrency:
+  group: natex-build-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
     runs-on: ubuntu-latest
-    # Release tags always run the full distribution. PRs and main use namishu/texlive:2026.
+    # Release tags always run the full distribution. PRs use the slim image.
     container:
       image: >-
         ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.full_texlive)
@@ -50,9 +52,11 @@ jobs:
             !.build/tests/**/*.ttf
           include-hidden-files: true
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         with:
           name: package
           path: .build/dist/natex
+          if-no-files-found: error
           include-hidden-files: true
   release:
     needs: test
