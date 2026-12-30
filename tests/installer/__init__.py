@@ -9,9 +9,8 @@ from .test_rollback import check_rollback
 from .test_ownership import check_conflicts, check_fonts
 
 
-def run_suite(work, env, package):
-    checks = (check_conflicts, check_fonts, check_rollback, check_lifecycle)
-    run_checks(__name__, checks, work, env, [sys.executable, package], package)
+def run_suite(work, env, package, group=None):
+    run_checks(__name__, GROUPS, work, env, [sys.executable, package], package, group=group)
 
 
 def check_lifecycle(work, env, cli, package):
@@ -104,3 +103,9 @@ def check_lifecycle(work, env, cli, package):
     assert extra.read_text() == "% user file"
     for name in names:
         (installed / name).unlink()
+
+
+GROUPS = {
+    "fonts": (check_fonts,),
+    "lifecycle": (check_conflicts, check_rollback, check_lifecycle),
+}

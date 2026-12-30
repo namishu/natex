@@ -11,13 +11,13 @@ import tempfile
 import time
 import traceback
 
-from support.environment import ROOT, environment, install
+from support.environment import ROOT, copy_installation, environment, install
 
-SUITES = ("nbeamer", "ncv", "installer", "narticle", "shared")
+SUITES = ("nbeamer", "ncv", "narticle", "installer", "shared")
 DEFAULT_JOBS = min(5, os.cpu_count() or 1)
 
 
-def run_suite(name, output, package, group=None):
+def run_suite(name, output, package, source, group=None):
     label = name if group is None else f"{name}/{group}"
     work = output / label
     start = time.monotonic()
@@ -26,7 +26,7 @@ def run_suite(name, output, package, group=None):
         suite = importlib.import_module(name)
         env = environment(work)
         if name != "installer":
-            install(package, work, env)
+            copy_installation(source, work, env)
         if group is None:
             suite.run_suite(work, env, package)
         else:
@@ -45,9 +45,20 @@ def run_suite(name, output, package, group=None):
 
 
 def results(suites, output, package, jobs):
+    if suites == ("installer",):
+        yield from run_tasks(suites, output, package, jobs)
+        return
+    # Build once per invocation, never reuse a previous candidate.
+    with tempfile.TemporaryDirectory(dir=output) as directory:
+        base = Path(directory)
+        install(package, base, environment(base))
+        yield from run_tasks(suites, output, package, jobs, base / "texmf")
+
+
+def run_tasks(suites, output, package, jobs, source=None):
     if jobs == 1:
         for name in suites:
-            yield run_suite(name, output, package)
+            yield run_suite(name, output, package, source)
         return
     # Keep each group in a private TeX tree. Schedule long groups first.
     plan = []
@@ -59,10 +70,10 @@ def results(suites, output, package, jobs):
             groups = None
         plan.extend((name, group) for group in groups or (None,))
     if len(plan) == 1:
-        yield run_suite(suites[0], output, package)
+        yield run_suite(suites[0], output, package, source)
         return
     with ProcessPoolExecutor(max_workers=min(jobs, len(plan))) as pool:
-        tasks = [pool.submit(run_suite, name, output, package, group) for name, group in plan]
+        tasks = [pool.submit(run_suite, name, output, package, source, group) for name, group in plan]
         for task in as_completed(tasks):
             yield task.result()
 

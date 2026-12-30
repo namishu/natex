@@ -49,6 +49,11 @@ def seed_fonts(tree):
 def install(package, work, env):
     seed_fonts(work / "texmf")
     run([sys.executable, package, "install", "--no-deps"], work, env)
+
+
+def copy_installation(source, work, env):
+    # Never hard-link: missing-font cases modify the private installation.
+    shutil.copytree(source, work / "texmf")
     for name in ("narticle.cls", "nbeamer.cls", "ncv.cls"):
         found = Path(run(["kpsewhich", name], work, env).strip())
         assert found.is_relative_to(work / "texmf"), found
