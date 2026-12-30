@@ -28,8 +28,8 @@
 
 需要 **TeX Live 2026** 和 **Python 3.11 或更高版本**。
 
-1. 从 [GitHub Releases](https://github.com/namishu/natex/releases) 下载 `natex` 的安装器。
-2. 在下载目录打开终端，运行对应的安装命令。
+1. [下载单文件安装器 `natex`](https://github.com/namishu/natex/releases/latest/download/natex)，无需解压。
+2. 在包含 `natex` 文件的目录打开终端，运行对应的安装命令。
 
 **macOS / Linux**
 
@@ -115,6 +115,10 @@ py -3 natex install
 | 操作 | 命令 |
 |---|---|
 | 安装 | `python3 natex install` |
-| 查看安装状态与位置 | `python3 natex status` |
+| 查看安装器版本 | `python3 natex --version` |
+| 查看已安装版本、状态和组件位置 | `python3 natex status` |
+| 查看文件清单和 TeX 实际加载路径 | `python3 natex status --verbose` |
 | 更新 | `python3 natex update` |
 | 卸载 | `python3 natex uninstall` |
+
+旧版安装记录中没有版本号时，`status` 会显示 `Unknown`。用新版安装器运行 `install` 即可安装并记录新版本。

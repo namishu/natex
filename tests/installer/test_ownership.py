@@ -94,7 +94,9 @@ def check_fonts(work, env, cli, package):
 
     remote = source / names[1]
     remote.unlink()
-    run(install, work, env, expected=1)
+    failure = run(install, work, env, expected=1)
+    assert "Installation failed" in failure and "Unable to download LXGW WenKai Medium" in failure
+    assert "successfully" not in failure and "try again" in failure
     remote.write_bytes(b"corrupt")
     assert "Checksum mismatch" in run(install, work, env, expected=1)
     assert not light.exists() and not medium.exists()
@@ -120,7 +122,7 @@ def check_fonts(work, env, cli, package):
     assert "Checksum mismatch" in error
     assert before == {p: p.read_bytes() for p in home.rglob("*") if p.is_file()}
     medium.write_bytes(b"corrupt")
-    assert "incomplete" in run(cli + ["status", *options], work, env)
+    assert "Incomplete" in run(cli + ["status", *options], work, env)
     medium.write_bytes(names[1].encode())
     run(remove, work, env)
     assert not light.parent.exists()

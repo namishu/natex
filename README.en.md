@@ -28,8 +28,8 @@
 
 You’ll need **TeX Live 2026** and **Python 3.11 or later**.
 
-1. Download the `natex` installer from [GitHub Releases](https://github.com/namishu/natex/releases).
-2. Open a terminal in the download folder and run the command for your platform.
+1. [Download the single-file `natex` installer](https://github.com/namishu/natex/releases/latest/download/natex). No extraction is needed.
+2. Open a terminal in the folder containing the `natex` file and run the command for your platform.
 
 **macOS / Linux**
 
@@ -115,6 +115,10 @@ Run these commands in the installer folder. On Windows, replace `python3` with `
 | Task | Command |
 |---|---|
 | Install | `python3 natex install` |
-| Check installation status and file locations | `python3 natex status` |
+| Show the installer version | `python3 natex --version` |
+| Show the installed version, status and component locations | `python3 natex status` |
+| List files and TeX lookup paths | `python3 natex status --verbose` |
 | Update | `python3 natex update` |
 | Uninstall | `python3 natex uninstall` |
+
+If an older installation has no version record, `status` displays `Unknown`. Run `install` with the new installer to install and record the new version.
