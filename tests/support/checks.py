@@ -6,7 +6,13 @@ from pathlib import Path
 from time import monotonic
 
 
-def run_checks(suite, checks, work, *args):
+def run_checks(suite, checks, work, *args, group=None):
+    # Validate the entire suite even when this worker runs just one group.
+    if isinstance(checks, dict):
+        registered = tuple(fn for items in checks.values() for fn in items)
+        checks = registered if group is None else checks[group]
+    else:
+        registered = checks
     directory = Path(import_module(suite).__file__).parent
     expected = set()
     for source in sorted(directory.glob("*.py")):
@@ -14,7 +20,7 @@ def run_checks(suite, checks, work, *args):
         expected.update(fn for name, fn in vars(module).items()
                         if name.startswith("check_") and isfunction(fn)
                         and fn.__module__ == module.__name__)
-    counts = Counter(checks)
+    counts = Counter(registered)
     for fn in expected | counts.keys():
         if counts[fn] != 1:
             raise ValueError(f"{fn.__module__}.{fn.__name__} registered {counts[fn]} times")
