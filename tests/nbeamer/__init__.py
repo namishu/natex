@@ -14,15 +14,10 @@ from .test_overflow import check_overflow
 from .test_spacing import check_body_spacing, check_spacing_rules
 
 
-def run_suite(work, env, package):
+def run_suite(work, env, package, group=None):
     test_asset(work / "wide.png", 120, 30)
     test_asset(work / "tall.png", 30, 120)
-    checks = (check_wrappers, check_spacing_rules, check_body_spacing, check_truncation,
-              check_image_heights, check_code, check_code_layout, check_rhythm,
-              check_boundaries, check_container_exits, check_container_heights,
-              check_layout, check_image_grids, check_overflow, check_example, check_pages,
-              check_navigation_width, check_geometry, check_column_widths, check_margins)
-    run_checks(__name__, checks, work, env)
+    run_checks(__name__, GROUPS, work, env, group=group)
 
 
 def check_code_layout(work, env):
@@ -37,3 +32,12 @@ def check_example(work, env):
 
 def check_column_widths(work, env):
     compile_case(Path(__file__).parent / "cases/column-widths.tex", work, env)
+
+
+GROUPS = {
+    "layout": (check_container_exits, check_container_heights, check_layout, check_image_grids,
+               check_overflow, check_example, check_pages, check_navigation_width,
+               check_geometry, check_column_widths, check_margins),
+    "content": (check_wrappers, check_spacing_rules, check_body_spacing, check_truncation,
+                check_image_heights, check_code, check_code_layout, check_rhythm, check_boundaries),
+}

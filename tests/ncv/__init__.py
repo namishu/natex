@@ -10,12 +10,16 @@ from .test_pagination import check_pagination, check_overflow
 from .test_layout import check_example, check_english, check_limits
 
 
-def run_suite(work, env, package):
+def run_suite(work, env, package, group=None):
     shutil.copyfile(ROOT / "docs/ncv/chuxia.png", work / "chuxia.png")
     # Match the real portrait aspect ratio for layout tests.
     test_asset(work / "avatar.png", 75, 105)
-    checks = (check_example, check_photos, check_publications, check_contacts, check_urls,
-              check_skills, check_skill_height, check_english, check_profile,
-              check_contact_flow, check_limits, check_pagination, check_overflow,
-              check_entries, check_centering)
-    run_checks(__name__, checks, work, env)
+    run_checks(__name__, GROUPS, work, env, group=group)
+
+
+GROUPS = {
+    "profile": (check_example, check_photos, check_publications, check_contacts, check_urls,
+                check_skills, check_english, check_profile, check_contact_flow),
+    "entries": (check_limits, check_pagination, check_overflow, check_entries, check_centering,
+                check_skill_height),
+}

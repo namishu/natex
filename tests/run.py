@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import importlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,19 +13,24 @@ import traceback
 
 from support.environment import ROOT, environment, install
 
-SUITES = ("installer", "shared", "narticle", "nbeamer", "ncv")
+SUITES = ("nbeamer", "ncv", "installer", "narticle", "shared")
+DEFAULT_JOBS = min(5, os.cpu_count() or 1)
 
 
-def run_suite(name, output, package):
-    work = output / name
+def run_suite(name, output, package, group=None):
+    label = name if group is None else f"{name}/{group}"
+    work = output / label
     start = time.monotonic()
     try:
-        work.mkdir()
+        work.mkdir(parents=True)
         suite = importlib.import_module(name)
         env = environment(work)
         if name != "installer":
             install(package, work, env)
-        suite.run_suite(work, env, package)
+        if group is None:
+            suite.run_suite(work, env, package)
+        else:
+            suite.run_suite(work, env, package, group=group)
     except Exception:
         detail = traceback.format_exc()
         (work / "failure.log").write_text(detail)
@@ -35,17 +41,28 @@ def run_suite(name, output, package):
         fonts = work / "texmf/fonts/truetype/natex"
         if name != "installer" and fonts.exists():
             shutil.rmtree(fonts)
-    return name, time.monotonic() - start, detail
+    return name, label, time.monotonic() - start, detail
 
 
 def results(suites, output, package, jobs):
-    if jobs == 1 or len(suites) == 1:
+    if jobs == 1:
         for name in suites:
             yield run_suite(name, output, package)
         return
-    # Isolate PyMuPDF and process-wide mocks. Start the longest suites first.
-    with ProcessPoolExecutor(max_workers=min(jobs, len(suites))) as pool:
-        tasks = [pool.submit(run_suite, name, output, package) for name in reversed(suites)]
+    # Keep each group in a private TeX tree. Schedule long groups first.
+    plan = []
+    for name in suites:
+        try:
+            groups = getattr(importlib.import_module(name), "GROUPS", None)
+        except Exception:
+            # Let run_suite record the import traceback without blocking other suites.
+            groups = None
+        plan.extend((name, group) for group in groups or (None,))
+    if len(plan) == 1:
+        yield run_suite(suites[0], output, package)
+        return
+    with ProcessPoolExecutor(max_workers=min(jobs, len(plan))) as pool:
+        tasks = [pool.submit(run_suite, name, output, package, group) for name, group in plan]
         for task in as_completed(tasks):
             yield task.result()
 
@@ -54,8 +71,8 @@ def main():
     parser = argparse.ArgumentParser(prog="./dev test", description=__doc__)
     parser.add_argument("suite", nargs="?", choices=SUITES)
     parser.add_argument("--package", type=Path, help="Use an existing natex installer")
-    parser.add_argument("-j", "--jobs", type=int, default=3,
-                        help="Maximum concurrent suites (default: 3, use 1 for serial execution)")
+    parser.add_argument("-j", "--jobs", type=int, default=DEFAULT_JOBS,
+                        help="Maximum concurrent test workers (default: %(default)s, use 1 for serial execution)")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -75,14 +92,14 @@ def main():
         subprocess.run([sys.executable, ROOT / "tools/installer/build.py", "--output",
                         package.parent, "--repo", "test/natex"], check=True)
     suites = (args.suite,) if args.suite else SUITES
-    failures = 0
-    for name, elapsed, detail in results(suites, output, package, args.jobs):
+    failures = set()
+    for name, label, elapsed, detail in results(suites, output, package, args.jobs):
         if detail:
-            failures += 1
+            failures.add(name)
             print(detail, file=sys.stderr)
         status = "FAIL" if detail else "PASS"
-        print(f"{status}  {name:<12} {elapsed:.1f}s", flush=True)
-    print(f"{len(suites) - failures} passed, {failures} failed in {time.monotonic() - start:.1f}s")
+        print(f"{status}  {label:<20} {elapsed:.1f}s", flush=True)
+    print(f"{len(suites) - len(failures)} suites passed, {len(failures)} failed in {time.monotonic() - start:.1f}s")
     return int(bool(failures))
 
 
