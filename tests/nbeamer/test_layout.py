@@ -7,6 +7,44 @@ from support.compile import compile_case
 CASES = Path(__file__).with_name("cases")
 
 
+def check_wrappers(work, env):
+    source = work / "wrappers.tex"
+
+    def compile_frames(option, body, expected=0):
+        source.write_text("\n".join([
+            rf"\documentclass{option}{{nbeamer}}", r"\usepackage{nbeamer-images}",
+            r"\begin{document}", r"\begin{frame}", body,
+            r"\end{frame}", r"\end{document}",
+        ]))
+        compile_case(source, work, env, expected=expected)
+        return source.with_suffix(".log").read_text()
+
+    cases = {
+        "tabular outside table": r"\begin{tabular}{c}A\end{tabular}",
+        "tabular* outside table": r"\begin{tabular*}{20mm}{c}B\end{tabular*}",
+        r"\includegraphics outside figure": r"\includegraphics[width=10mm]{wide.png}",
+    }
+    table, star, image = cases.values()
+    wrapped = (rf"\begin{{table}}{table}{star}\end{{table}}"
+               rf"\begin{{figure}}\mbox{{{image}}}\end{{figure}}")
+    body = wrapped + "\n".join(cases.values())
+    for option in ("", "[check=warn]", "[check=off]"):
+        log = compile_frames(option, body)
+        for message in cases:
+            assert log.count("Class nbeamer Warning: " + message) == (option != "[check=off]")
+    for message, content in cases.items():
+        log = compile_frames("[check=strict]", content, expected=1)
+        assert "Class nbeamer Error: " + message in log
+    compile_frames("[check=strict]", wrapped + r"""
+        \begin{tikzpicture}\draw (0,0) -- (1,0);\end{tikzpicture}
+        \end{frame}
+        \begin{frame}
+        \begin{nimagegrid}[rows=1,columns=2]\nimage{wide.png}\nimage{wide.png}\end{nimagegrid}
+        \end{frame}
+        \begin{frame}
+        \begin{figure}\includegraphics<2>[width=10mm]{wide.png}\end{figure}""")
+
+
 def check_layout(work, env, *, code=False):
     """Compare first and subsequent elements across top-aligned containers."""
     table = r"\toprule Marker\\\bottomrule"

@@ -1,0 +1,95 @@
+% A 16:9 canvas contains 32 by 18 square layout units.
+\setlength{\natex@gridunit}{\dimexpr\paperwidth/32\relax}
+\newlength{\nbeamer@firstbaseline}
+\setlength{\nbeamer@firstbaseline}{.75\natex@gridunit}
+\newlength{\nbeamer@baselinedepth}
+\setlength{\nbeamer@baselinedepth}{\dimexpr\natex@gridunit-\nbeamer@firstbaseline\relax}
+% Shared internal layout dimensions.
+\newlength{\nbeamer@defaultmargin}
+\setlength{\nbeamer@defaultmargin}{2\natex@gridunit}
+\newlength{\nbeamer@bodybottom}
+\setlength{\nbeamer@bodybottom}{2\natex@gridunit}
+\newlength{\nbeamer@untitledtop}
+\setlength{\nbeamer@untitledtop}{2\natex@gridunit}
+\newlength{\nbeamer@titledtop}
+\setlength{\nbeamer@titledtop}{4\natex@gridunit}
+% Capture the final page geometry before a column or minipage narrows textwidth.
+\newlength{\nbeamer@bodyleft}
+\newlength{\nbeamer@layoutwidth}
+\AtBeginDocument{%
+  \setlength{\nbeamer@bodyleft}{\dimexpr 1in+\hoffset+\oddsidemargin\relax}%
+  \setlength{\nbeamer@layoutwidth}{\textwidth}}
+\newcommand{\nbeamer@bodyright}{\dimexpr\nbeamer@bodyleft+\nbeamer@layoutwidth\relax}
+\newcommand{\nbeamer@specialwidth}{\dimexpr\nbeamer@layoutwidth-2\natex@gridunit\relax}
+\newcommand{\nbeamer@bodytop}{%
+  \nbeamer@ifuntitled{\nbeamer@untitledtop}{\nbeamer@titledtop}}
+\newcommand{\nbeamer@bodyheight}{\dimexpr\paperheight-\nbeamer@bodybottom-\nbeamer@bodytop\relax}
+\setbeamersize{text margin left=\nbeamer@defaultmargin,text margin right=\nbeamer@defaultmargin,
+  sidebar width left=0pt,sidebar width right=0pt}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+% Beamer adds 4pt to the measured footline height.
+\setbeamertemplate{footline}{\rule{0pt}{\dimexpr\nbeamer@bodybottom-4pt\relax}}
+\setbeamertemplate{sidebar left}{}
+\setbeamertemplate{sidebar right}{}
+% Beamer reads frame options before entering the slide group.
+\newif\ifnbeamer@grid
+\newif\ifnbeamer@boxes
+\pgfkeys{/nbeamer/debug/.is family,
+  /nbeamer/debug/grid/.is if=nbeamer@grid,
+  /nbeamer/debug/boxes/.is if=nbeamer@boxes}
+\define@key{beamerframe}{nbeamer}{\pgfkeys{/nbeamer/debug/.cd,#1}}
+\setbeamertemplate{background}{%
+  \ifnbeamer@grid
+    \begin{tikzpicture}
+      \clip (0,0) rectangle (\paperwidth,\paperheight);
+      \draw[black!12,line width=.2pt,step=\natex@gridunit]
+        (0,0) grid (\paperwidth,\paperheight);
+    \end{tikzpicture}%
+  \fi}
+\tikzset{nbeamer page/.style={shift={(current page.north west)},
+  xshift=\nbeamer@bodyleft,x=\natex@gridunit,y=-\natex@gridunit},
+  nbeamer special page/.style={nbeamer page,xshift=\natex@gridunit},
+  nbeamer region/.style={draw=black!45,line width=.4pt}}
+
+% Reserve the top margin after Beamer has collected the frame body and title.
+\newif\ifnbeamer@specialpage
+% A full-page layout supplies its own boxes in place of the default body.
+\newcommand{\nbeamer@beginspecialpage}[1]{%
+  \global\nbeamer@specialpagetrue
+  \special{pdf:put @thispage << /NBeamerPage /#1 >>}}
+% Select the body rectangle for the current slide.
+% XeTeX's xdvipdfmx page stream uses the DVI origin: one inch from the
+% upper left. PDF rectangle coordinates grow upwards and are in bp.
+\newcommand{\nbeamer@drawbodybox}{%
+  \draw[nbeamer region] ([xshift=\nbeamer@bodyleft,yshift=-\nbeamer@bodytop]current page.north west)
+    rectangle ([xshift=\nbeamer@bodyright,yshift=\nbeamer@bodybottom]current page.south west);}
+\ExplSyntaxOn
+\cs_new_eq:NN \nbeamer@bp \dim_to_decimal_in_bp:n
+\ExplSyntaxOff
+\newcommand{\nbeamer@clipbody}{%
+  \pdfstringdef\nbeamer@pdftitle{\nbeamer@shortframetitle}%
+  \special{pdf:put @thispage << /NBeamerTitle (\nbeamer@pdftitle)
+    /NBeamerFrame \the\c@framenumber\space
+    /NBeamerBody [\nbeamer@bp{\nbeamer@bodyleft} \nbeamer@bp{\nbeamer@bodybottom}
+    \nbeamer@bp{\nbeamer@bodyright} \nbeamer@bp{\paperheight-\nbeamer@bodytop}] >>}%
+  \special{pdf:code q /NBeamerBody BMC
+    \nbeamer@bp{\nbeamer@bodyleft-1in} \nbeamer@bp{\nbeamer@bodybottom-\paperheight+1in}
+    \nbeamer@bp{\nbeamer@layoutwidth}
+    \nbeamer@bp{\nbeamer@bodyheight} re W n}%
+}
+\setbeamertemplate{frametitle}{%
+  \vskip\natex@gridunit
+  \nointerlineskip\vbox to \dimexpr\nbeamer@titledtop-2\natex@gridunit\relax{\vfil
+    \raggedright\noindent\nbeamer@singleline{Frame title}{\insertframetitle}\par
+    \vfil}%
+  \vskip\natex@gridunit
+  \ifnbeamer@boxes
+    \nointerlineskip\hbox{\begin{tikzpicture}[remember picture,overlay]
+      \begin{scope}[shift={(current page.north west)},x=\natex@gridunit,y=-\natex@gridunit]
+        \draw[nbeamer region] (\nbeamer@bodyleft,-\natex@gridunit) rectangle (\dimexpr\nbeamer@bodyright\relax,\dimexpr\natex@gridunit-\nbeamer@titledtop\relax);
+      \end{scope}
+      \nbeamer@drawbodybox
+    \end{tikzpicture}}%
+  \fi}
+\endinput

@@ -8,7 +8,7 @@
   \fi
   \node[#3] at (#4,{-(#1+#2)*\natex@gridunit/2}) {#5};}
 \setbeamertemplate{title page}{%
-  \nbeamer@beginspecialpage%
+  \nbeamer@beginspecialpage{Title}%
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[nbeamer special page,every node/.style={inner sep=0pt,outer sep=0pt},
                   cover left/.style={anchor=west,text width=\nbeamer@specialwidth,align=left}]
@@ -56,7 +56,7 @@
 \setbeamertemplate{contents page}{%
   \begingroup
   \def\nbeamer@tocheadingwidth{9}\def\nbeamer@tocslots{5}\def\nbeamer@toclistleft{11}%
-  \nbeamer@beginspecialpage%
+  \nbeamer@beginspecialpage{Contents}%
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[nbeamer special page]
       \ifnbeamer@boxes
@@ -79,7 +79,7 @@
   \nbeamer@tocsections
   \endgroup}
 \setbeamertemplate{section page}{%
-  \nbeamer@beginspecialpage%
+  \nbeamer@beginspecialpage{Section}%
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[nbeamer special page]
       \coordinate (section top) at (0,\nbeamer@pages@headingrow);

@@ -103,6 +103,7 @@
       \def#2{1}}%
   \fi}
 \newenvironment{nimagegrid}[1][]{%
+  \nbeamer@allowimages
   \let\nbeamer@images@requested\relax
   \let\nbeamer@images@rows\relax
   \let\nbeamer@images@cols\relax
@@ -133,7 +134,7 @@
   \setlength\nbeamer@images@totalheight{\dimexpr\nbeamer@images@height*\nbeamer@images@rows
     +\natexgrid*(\nbeamer@images@rows-1)\relax}%
   \nbeamer@images@count=0
-  \par\nointerlineskip\hbox{\begin{tikzpicture}[
+  \nbeamer@beginbox\hbox{\begin{tikzpicture}[
     baseline=\dimexpr-\nbeamer@images@totalheight+\nbeamer@baselinedepth\relax,
     x=\nbeamer@images@colstep,
     y=\dimexpr\nbeamer@images@height+\natexgrid\relax]

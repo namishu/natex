@@ -34,6 +34,10 @@ def check_example(work, env):
         for page in doc:
             assert not any(d["rect"].height > page.rect.height / 2 for d in page.get_drawings())
         assert len(doc) == 2
+        doc.xref_set_key(doc[1].xref, "NCVLayout", "null")
+        doc.save(work / "missing-layout.pdf")
+        log = run([*CHECK, "missing-layout.pdf"], work, env, expected=1)
+        assert "page 2: missing natex layout" in log and "checked 1/2 pages" in log
         assert all(not page.get_links() for page in doc)
         assert doc.xref_get_key(doc.pdf_catalog(), "Lang")[1] == "zh-CN"
         citations = " ".join(doc[1].get_text().split())

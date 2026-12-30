@@ -3,6 +3,8 @@ from pathlib import Path
 import pymupdf as pdf
 
 from support.compile import compile_case
+from support.environment import run
+from support.pdf import CHECK
 
 CASES = Path(__file__).with_name("cases")
 
@@ -12,6 +14,9 @@ def check_pages(work, env):
     compile_case(CASES / "pages.tex", work, env, passes=3)
     with pdf.open(work / "pages.pdf") as doc:
         assert len(doc) == 4
+        for i, role in enumerate(("/Title", "/Contents", "/Section")):
+            assert doc.xref_get_key(doc[i].xref, "NBeamerPage") == ("name", role)
+        assert "checked 1/4 pages, 3 exempt" in run([*CHECK, "pages.pdf"], work, env)
         cover = doc[0]
         grid = cover.rect.width / 32
         # The cover diagram in docs/design places each field in a grid band.

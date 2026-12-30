@@ -127,19 +127,19 @@
 \end{frame}
 
 \begin{frame}[fragile]{公式}
-行内公式跟随文字，例如 $a^2+b^2=c^2$。
-\begin{ncode}
-$a^2+b^2=c^2$
-\end{ncode}
-
-同一个公式也可以单独居中：
+行内公式写作 \incode{$s=a+b$}，效果为 $s=a+b$。独立公式用
+\incode{\[} 和 \incode{\]} 包住。多行对齐用 \incode{aligned}。
 \[
-  a^2+b^2=c^2
+  \begin{aligned}
+    s &= a+b \\
+    m &= s/2
+  \end{aligned}
 \]
 \begin{ncode}
-\[
-  a^2+b^2=c^2
-\]
+\[ \begin{aligned}
+  s &= a+b \\
+  m &= s/2
+\end{aligned} \]
 \end{ncode}
 \end{frame}
 
@@ -199,6 +199,41 @@ $a^2+b^2=c^2$
 \end{ncode}
 \end{column}
 \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{默认间距与支持范围}
+在 \incode{frame}、\incode{column} 或顶端对齐的 \incode{minipage}
+中，首块内容前不留空。相邻内容块之间留 1 格。
+\begin{itemize}
+  \item 正文用空行分段，段内用 \incode{\\} 换行。常规行距为 1 格。
+  \item \incode{itemize} 和 \incode{enumerate} 支持两层。同级列表项之间额外留半格。
+  \item 图表、独立公式、\incode{block}、\incode{alertblock}、
+    \incode{exampleblock} 和 \incode{proof} 各自成块。
+  \item 代码和图片网格可用扩展包的 \incode{ncode} 和 \incode{nimagegrid}。
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{自由写法与布局保证}
+模板按内容选择字号。手动改字号或插入空白后，相应位置的间距由作者控制。
+
+列表项内可以写行内公式。独立公式、表格和图片请放在列表外。多层分栏、内容块互相嵌套等复杂组合不保证网格间距。
+
+独立公式内可用 \incode{cases} 和 \incode{matrix}。直接使用
+\incode{equation}、\incode{align} 或 \incode{gather} 等环境时，模板不保证上下间距。
+\end{frame}
+
+\begin{frame}[fragile]{表格与图片的间距检查}
+用 \incode{table} 包住 \incode{tabular} 或 \incode{tabular*}，
+用 \incode{figure} 包住 \incode{\includegraphics}，让模板统一处理间距。
+\begin{ncode}
+\documentclass[check=warn]{nbeamer}
+\end{ncode}
+\begin{itemize}
+  \item \incode{check=warn}（默认）发现缺少外层环境时给出警告。
+  \item \incode{check=strict} 将这些警告改为编译错误。
+  \item \incode{check=off} 关闭检查，适用于需要行内图片的文稿。
+\end{itemize}
+检查只针对上述图表写法。图片网格内部的图片无需另包 \incode{figure}。
 \end{frame}
 
 \section{nbeamer 命令}

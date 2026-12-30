@@ -20,7 +20,10 @@ def build(output, repo):
             raise ValueError("Duplicate TeX filenames in package")
         main = (HERE / "cli.py").read_text().replace('DEFAULT_REPO = ""', f'DEFAULT_REPO = {repo!r}')
         bundle.writestr("__main__.py", main)
-        bundle.writestr("doc/latex/natex/files.txt", "\n".join(names) + "\n")
+        bundle.writestr("install-api", "1")
+        # Older updaters look for the installed manifest path in the archive.
+        # Keep it absent so they cannot publish templates without required fonts.
+        bundle.writestr("payload/files.txt", "\n".join(names) + "\n")
         for file in sources:
             bundle.write(file, f"tex/latex/natex/{file.name}")
         for source in (HERE / "font-sources.toml", HERE / "OFL.txt", HERE / "texlive-requirements.txt",

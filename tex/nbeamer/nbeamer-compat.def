@@ -30,32 +30,6 @@
 \let\nbeamer@originalcolumns\columns
 \newcommand<>{\nbeamer@columns}[1][]{\nbeamer@originalcolumns#2[T,#1,nbeamer@row]}
 \let\columns\nbeamer@columns
-% A vtop reports depth from its FIRST baseline. Preserve the depth under
-% its last line separately, so the following baseline uses normal TeX glue.
-\newdimen\nbeamer@rowdepth
-\newdimen\nbeamer@rowtail
-\newdimen\nbeamer@lastdepth
-\let\nbeamer@pendingtail\relax
-\let\nbeamer@measuretail\relax
-\let\nbeamer@finishedmini\relax
-\newcommand{\nbeamer@columntail}{%
-  % T columns have a zero-height anchor, so their entire extent is depth.
-  \@tempdima=\dimexpr\ht\@tempboxa+\dp\@tempboxa\relax
-  \ifdim\@tempdima>\nbeamer@rowdepth
-    \global\nbeamer@rowdepth=\@tempdima
-    \global\nbeamer@rowtail=\nbeamer@lastdepth
-  \fi}
-\newcommand{\nbeamer@minitail}{%
-  \xdef\nbeamer@finishedmini{\noexpand\nbeamer@restoretail
-    {\the\dimexpr\ht\@tempboxa+\dp\@tempboxa-\nbeamer@firstbaseline\relax}%
-    {\the\nbeamer@lastdepth}}}
-\newcommand{\nbeamer@restoretail}[2]{%
-  \ifvmode\ifdim\prevdepth=#1\relax\prevdepth=#2\relax\fi\fi}
-% An ordinary paragraph may start with a minipage and continue with inline
-% text. Only a terminal vbox can supply the paragraph's outgoing baseline.
-\AddToHook{para/end}{\ifnum\lastnodetype=2\else\let\nbeamer@pendingtail\relax\fi}
-\newcommand{\nbeamer@finishparagraph}{\nbeamer@pendingtail\let\nbeamer@pendingtail\relax}
-\AddToHook{para/after}{\nbeamer@finishparagraph}
 % Before the two groups close, prevdepth belongs to the minipage. After
 % they close, the kernel's completed content box is available for measurement.
 \patchcmd{\endminipage}{\color@endgroup\egroup}{%
@@ -70,23 +44,13 @@
   \global\let\nbeamer@finishedmini\relax
   \nbeamer@finishtail}{}{\ClassError{nbeamer}{Cannot measure minipage tail}{}}
 \AfterEndEnvironment{minipage}{\let\nbeamer@pendingtail\nbeamer@finishedmini}
+\newcommand{\nbeamer@ifnaturaltoprow}[1]{%
+  \ifbeamer@colheight\else\ifdefstring{\beamer@colmode}{T}{#1}{}\fi}
 % Decorate Beamer's final entry/exit pair after it has processed the user's
 % width and alignment options. Its row is a vertical-list hbox, not a paragraph.
 \define@key{beamer@col}{nbeamer@row}[]{%
   \preto\beamer@colentrycode{\nbeamer@beginrow}%
   \appto\beamer@colexitcode{\nbeamer@endrow}}
-\newcommand{\nbeamer@beginrow}{%
-  \edef\nbeamer@restorerow{\global\nbeamer@rowdepth=\the\nbeamer@rowdepth\relax
-    \global\nbeamer@rowtail=\the\nbeamer@rowtail\relax}%
-  \global\nbeamer@rowdepth=-1pt
-  \ifvmode\ifbeamer@colheight\else
-    \ifdefstring{\beamer@colmode}{T}{\ifnbeamer@firstparagraph\else\vskip\parskip\fi}{}%
-  \fi\fi}
-\newcommand{\nbeamer@endrow}{%
-  \ifdim\nbeamer@rowdepth<0pt\else
-    \nbeamer@restoretail{\nbeamer@rowdepth}{\nbeamer@rowtail}%
-  \fi
-  \nbeamer@restorerow}
 % Center the formatted number in the space reserved at this level.
 \appto\beamer@enum@{%
   \let\nbeamer@enumlabel\makelabel

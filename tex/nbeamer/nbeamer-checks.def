@@ -1,0 +1,18 @@
+% Environment groups keep exemptions local, including inside nested boxes.
+\newcommand{\nbeamer@missingwrapper}[2]{%
+  \ifbeamer@inframe
+    \ifdefstring{\nbeamer@checkmode}{strict}
+      {\ClassError{nbeamer}{#1 outside #2}{Wrap #1 in a #2 environment for consistent spacing.}}
+      {\ClassWarning{nbeamer}{#1 outside #2.\MessageBreak
+        Wrap #1 in a #2 environment for consistent spacing}}%
+  \fi}
+\newcommand{\nbeamer@allowimages}{\let\nbeamer@checkimage\@empty}
+\ifdefstring{\nbeamer@checkmode}{off}{}{%
+  \newcommand{\nbeamer@checktable}[1]{\nbeamer@missingwrapper{#1}{table}}%
+  \newcommand{\nbeamer@checkimage}{\nbeamer@missingwrapper{\string\includegraphics}{figure}}%
+  \AtBeginEnvironment{table}{\let\nbeamer@checktable\@gobble}%
+  \AtBeginEnvironment{tabular}{\nbeamer@checktable{tabular}}%
+  \AtBeginEnvironment{tabular*}{\nbeamer@checktable{tabular*}}%
+  \AtBeginEnvironment{figure}{\nbeamer@allowimages}%
+  \AddToHook{cmd/includegraphics/before}{\nbeamer@checkimage}}
+\endinput
