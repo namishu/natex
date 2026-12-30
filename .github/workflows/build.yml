@@ -1,24 +1,41 @@
 name: Build and test
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_texlive:
+        description: Run compatibility checks on the full TeX Live image
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    container: texlive/texlive@sha256:b20c42c2a5b1be892c26e6d3b896e9aa20350528ddd0d4444d23e5925ea1545d
+    # Release tags always run the full distribution. PRs and main use namishu/texlive:2026.
+    container:
+      image: >-
+        ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.full_texlive)
+            && 'texlive/texlive@sha256:b20c42c2a5b1be892c26e6d3b896e9aa20350528ddd0d4444d23e5925ea1545d'
+            || 'ghcr.io/namishu/texlive@sha256:c280d3ffda6c7f7a87bc870f4a0a8cdfc33eb3af3a9eaf04d4cf45afce2f09ee' }}
+      # The slim image defaults to nobody. apt needs root in the job container.
+      options: --user 0
     steps:
       - uses: actions/checkout@v4
       - name: Prepare test tools
         run: |
           apt-get update -qq
-          apt-get install -y python3-venv
+          apt-get install -y --no-install-recommends python3-venv
           python3 -m venv /tmp/natex-env
           /tmp/natex-env/bin/pip install PyMuPDF==1.28.2
           echo /tmp/natex-env/bin >> "$GITHUB_PATH"
       - name: Build assets and install with fonts
         run: |
           ./dev package --repo "$GITHUB_REPOSITORY"
-          python .build/dist/natex install
+          python .build/dist/natex install --no-deps
       - name: Test the release candidate
         run: ./dev test --package .build/dist/natex
       - name: Build and check documentation
@@ -39,7 +56,7 @@ jobs:
           include-hidden-files: true
   release:
     needs: test
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write

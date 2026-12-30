@@ -58,18 +58,27 @@ def check_skill_height(work, env):
     source = work / "skill-height.tex"
     section = r"\section{Skills}"
     entry = r"\entry{title={Tools}}"
+    pages = []
+    counts = []
     for heading, count, fits in [
         ("", 43, True), ("", 44, False), ("", 50, False),
         (section, 41, True), (section, 42, False),
         (section + entry, 39, True), (section + entry, 40, False),
     ]:
         items = ",".join([r"\makebox[100mm]{Test}"] * count)
-        source.write_text(r"\documentclass{ncv}\begin{document}" + heading
-                          + r"\cvitem{Group}{" + items + r"}\end{document}")
-        if not fits:
-            assert "CV item exceeds one page" in compile_case(source, work, env, expected=1)
+        body = heading + r"\cvitem{Group}{" + items + "}"
+        if fits:
+            pages.append(body)
+            counts.append(count)
         else:
-            assert "Overfull" not in compile_case(source, work, env)
-            run([*CHECK, (work / source.name).with_suffix(".pdf")], work, env)
-            with pdf.open((work / source.name).with_suffix(".pdf")) as doc:
-                assert len(doc) == 1 and doc[0].get_text().count("Test") == count
+            # Each rejection must stop its own compilation with the expected error.
+            source.write_text(r"\documentclass{ncv}\begin{document}" + body + r"\end{document}")
+            assert "CV item exceeds one page" in compile_case(source, work, env, expected=1)
+
+    source.write_text(r"\documentclass{ncv}\begin{document}" +
+                      r"\newpage".join(pages) + r"\end{document}")
+    assert "Overfull" not in compile_case(source, work, env)
+    path = source.with_suffix(".pdf")
+    run([*CHECK, path], work, env)
+    with pdf.open(path) as doc:
+        assert [page.get_text().count("Test") for page in doc] == counts

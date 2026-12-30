@@ -38,6 +38,8 @@ def check_sources(work, env):
 def check_fonts(work, env):
     tree = work / "texmf"
     fonts = tree / "fonts/truetype/natex"
+    # A TeX Live image may also ship WenKai in TEXMFLOCAL.
+    env = dict(env, TTFONTS=str(fonts))
     for cls in ("narticle", "ncv", "nbeamer"):
         source = work / f"font-{cls}.tex"
         sample = r"中文 \textbf{粗体} \textsf{无衬线} \texttt{等宽}"
