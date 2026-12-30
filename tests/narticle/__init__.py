@@ -1,3 +1,4 @@
+from support.checks import run_checks
 from support.environment import run
 from support.pdf import CHECK
 from .test_overflow import check_overflow
@@ -7,11 +8,11 @@ from .test_layout import check_article, check_article_spacing
 
 
 def run_suite(work, env, package):
-    check_article(work, env)
-    check_article_language(work, env)
-    check_article_spacing(work, env)
-    check_running_lines(work, env)
-    check_footnotes(work, env)
+    checks = (check_article, check_article_language, check_article_spacing,
+              check_running_lines, check_footnotes, check_bounds, check_overflow)
+    run_checks(__name__, checks, work, env)
+
+
+def check_bounds(work, env):
     for path in sorted(work.glob("*.pdf")):
         run([*CHECK, path], work, env)
-    check_overflow(work, env)

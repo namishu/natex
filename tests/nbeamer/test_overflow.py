@@ -4,7 +4,7 @@ import pymupdf as pdf
 
 from support.compile import compile_case
 from support.environment import run
-from support.pdf import CHECK
+from support.pdf import BOUNDS, CHECK
 
 CASES = Path(__file__).with_name("cases")
 
@@ -25,4 +25,6 @@ def check_overflow(work, env):
     overflow, = [line for line in overlay_log.splitlines() if "body clipped:" in line]
     assert "page 2, frame 1" in overflow and "body clipped: right" in overflow, overflow
     compile_case(CASES / "overflow.tex", work, env)
-    assert "body clipped: right" in run([*CHECK, "overflow.pdf"], work, env, expected=1)
+    for command, expected in ((BOUNDS, 0), (CHECK, 1)):
+        log = run([*command, "overflow.pdf"], work, env, expected=expected)
+        assert "Class nbeamer Warning: page 1, frame 1" in log and "body clipped: right" in log, log
