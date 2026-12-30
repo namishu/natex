@@ -1,4 +1,6 @@
 """Exercise the candidate installer's real file operations in a private tree."""
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from runpy import run_path
 from unittest.mock import patch
@@ -6,7 +8,7 @@ from unittest.mock import patch
 
 def check_rollback(work, env, cli, package):
     publish = run_path(str(package))["publish"]
-    for operation in ("replace", "unlink"):
+    for operation in ("replace", "unlink", "verify"):
         case = work / f"rollback-{operation}"
         root, stage = case / "installed", case / "stage"
         root.mkdir(parents=True)
@@ -25,14 +27,20 @@ def check_rollback(work, env, cli, package):
         unlink = Path.unlink
 
         def fail_last(path, *args, **kwargs):
-            if path == root / "last":
+            if operation == "unlink" and path == root / "last":
                 assert not (root / "old").exists()
                 raise PermissionError("blocked deletion")
             return unlink(path, *args, **kwargs)
 
-        with patch.object(Path, "unlink", fail_last):
+        def verify():
+            assert (root / "new").is_file() and not (root / "old").exists()
+            raise ValueError("verification failed")
+
+        with patch.object(Path, "unlink", fail_last), redirect_stdout(StringIO()):
             try:
-                publish(root, stage, case, files, obsolete)
+                publish(root, stage, case, files, obsolete, verify)
+            except ValueError as error:
+                assert operation == "verify" and str(error) == "verification failed"
             except FileNotFoundError as error:
                 assert operation == "replace" and Path(error.filename) == stage / "missing"
             except PermissionError as error:

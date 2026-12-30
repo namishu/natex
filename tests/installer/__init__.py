@@ -16,8 +16,11 @@ def run_suite(work, env, package, group=None):
 def check_lifecycle(work, env, cli, package):
     tree = work / "texmf"
     options = ["--from-dir", str(package.parent), "--texmfhome", str(tree)]
+    version = run(cli + ["--version"], work, env).strip()
+    assert version.startswith("natex ")
     info = run(cli + ["status"], work, env)
-    assert "no installation manifest" in info and not tree.exists()
+    assert "Not installed" in info and not tree.exists() and "natex install" in info
+    assert ".cls" not in info and "Templates" not in info
     legacy = tree / "tex/latex/nbeamer/nbeamer.cls"
     legacy.parent.mkdir(parents=True)
     legacy.write_text("% standalone")
@@ -25,21 +28,37 @@ def check_lifecycle(work, env, cli, package):
     assert legacy.read_text() == "% standalone"
     legacy.unlink()
     seed_fonts(tree)
-    run(cli + ["install", "--no-deps", *options], work, env)
+    report = run(cli + ["install", "--no-deps", *options], work, env)
+    assert f"{version} installed successfully" in report and "Fonts already installed" in report
+    assert "Verifying installation" in report and "\x1b" not in report
     assert Path(run(["kpsewhich", "nbeamer.cls"], work, env).strip()).is_relative_to(tree)
     assert Path(run(["kpsewhich", "narticle.cls"], work, env).strip()).is_relative_to(tree)
     info = run(cli + ["status"], work, env)
-    assert "natex: installed" in info and "not installed here" not in info
+    assert version in info and "Installed" in info and "Incomplete" not in info
+    assert all(name in info for name in ("narticle", "nbeamer-code", "ncv", "LXGW WenKai", "TeX Live"))
+    assert ".cls" not in info and ".ttf" not in info and "TeX lookup" not in info, info
+    assert all(info.count(str(tree / path)) == 1 for path in
+               ("tex/latex/natex", "fonts/truetype/natex", "doc/latex/natex"))
+    shadow = work / "narticle.cls"
+    shadow.write_text("% project override")
+    conflict = run(cli + ["status"], work, env)
+    assert "TeX lookup differs" in conflict and str(shadow) in conflict
+    assert str(tree / "tex/latex/natex/narticle.cls") in conflict
+    shadow.unlink()
+    info = run(cli + ["status", "--verbose"], work, env)
     assert str(tree / "tex/latex/natex/narticle.cls") in info
     other = work / "other"
-    info = run(cli + ["status", "--texmfhome", str(other)], work, env)
-    assert str(other) in info and not other.exists() and "no installation manifest" in info
+    info = run(cli + ["status", "--verbose", "--texmfhome", str(other)], work, env)
+    assert str(other) in info and not other.exists() and "Not installed" in info
     assert str(tree / "tex/latex/natex/nbeamer.cls") in info
 
     installed = tree / "fonts/truetype/natex"
     names = ["LXGWWenKai-Light.ttf", "LXGWWenKai-Medium.ttf"]
     originals = {name: (installed / name).read_bytes() for name in names}
     stamps = {p.name: p.stat().st_mtime_ns for p in installed.iterdir()}
+    record = tree / "doc/latex/natex/version.txt"
+    record.unlink()
+    assert "natex Unknown" in run(cli + ["status"], work, env)
     # An older CLI must pick up new classes from the downloaded release.
     future = work / "future"
     future.mkdir()
@@ -47,19 +66,28 @@ def check_lifecycle(work, env, cli, package):
     with ZipFile(package) as old, ZipFile(future / "natex", "w") as new:
         for name in old.namelist():
             data = old.read(name)
+            if name == "doc/latex/natex/version.txt":
+                data = b"natex v999.0.1\n"
             if name == "__main__.py":
                 data = b'print("Running future installer")\n' + data
             new.writestr(name, data + b"nexample.cls\n" if name == manifest else data)
         new.writestr("tex/latex/natex/nexample.cls", "% fixture")
     update = cli + ["update", "--from-dir", str(future), "--texmfhome", str(tree)]
-    assert "Running future installer" in run(update, work, env)
+    report = run(update, work, env)
+    assert "Running future installer" in report and "updated successfully" in report
+    assert "Previous      Unknown" in report and "Current       v999.0.1" in report
+    assert "natex v999.0.1" in run(cli + ["status"], work, env)
+    assert run(cli + ["--version"], work, env).strip() == version
+    assert "already up to date" in run(update, work, env)
     extra_class = tree / "tex/latex/natex/nexample.cls"
     assert extra_class.exists()
     extra_class.unlink()
     info = run(cli + ["status"], work, env)
-    assert "natex: incomplete" in info and "nexample.cls" in info
+    assert "Incomplete" in info and "nexample.cls" in info and "repair" in info
+    info = run(cli + ["status", "--verbose"], work, env)
     assert all(str(installed / name) in info for name in names)
-    extra_class.write_text("% fixture")
+    assert "already up to date" not in run(update, work, env)
+    assert extra_class.read_text() == "% fixture"
     run(cli + ["update", *options], work, env)
     assert not (tree / "tex/latex/natex/nexample.cls").exists()
     assert stamps == {p.name: p.stat().st_mtime_ns for p in installed.iterdir()}
@@ -95,8 +123,8 @@ def check_lifecycle(work, env, cli, package):
     remove = cli + ["uninstall", "--texmfhome", str(tree)]
     extra = classes / "my-theme.sty"
     extra.write_text("% user file")
-    run(remove, work, env)
-    run(remove, work, env)
+    assert "uninstalled successfully" in run(remove, work, env)
+    assert "not installed" in run(remove, work, env)
     assert list(classes.iterdir()) == [extra]
     assert not (tree / "doc/latex/natex").exists()
     assert all((installed / name).read_bytes() == originals[name] for name in names)

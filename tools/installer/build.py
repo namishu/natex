@@ -1,5 +1,7 @@
 """Build GitHub Release assets from a checkout."""
 import argparse
+import os
+import re
 import tempfile
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -9,6 +11,10 @@ ROOT = HERE.parents[1]
 
 
 def build(output, repo):
+    ref = os.environ.get("GITHUB_REF", "")
+    version = ref.removeprefix("refs/tags/") if ref.startswith("refs/tags/") else "dev"
+    if not re.fullmatch(r"dev|v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?", version):
+        raise ValueError(f"Invalid release tag: {version}")
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=output, delete=False) as temp:
         temp.write(b"#!/usr/bin/env python3\n")
@@ -20,7 +26,9 @@ def build(output, repo):
             raise ValueError("Duplicate TeX filenames in package")
         main = (HERE / "cli.py").read_text().replace('DEFAULT_REPO = ""', f'DEFAULT_REPO = {repo!r}')
         bundle.writestr("__main__.py", main)
+        bundle.write(HERE / "feedback.py", "feedback.py")
         bundle.writestr("install-api", "1")
+        bundle.writestr("doc/latex/natex/version.txt", f"natex {version}\n")
         # Older updaters look for the installed manifest path in the archive.
         # Keep it absent so they cannot publish templates without required fonts.
         bundle.writestr("payload/files.txt", "\n".join(names) + "\n")

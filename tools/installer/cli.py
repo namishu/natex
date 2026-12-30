@@ -13,15 +13,20 @@ import sys
 from http.client import HTTPException
 import tempfile
 import tomllib
+from time import monotonic
+from urllib.error import URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
+
+from feedback import DOT, OK, WARN, failure, location, paint, step, success, title, warning
 
 DEFAULT_REPO = ""
 DOC = Path("doc/latex/natex")
 FONT = Path("fonts/truetype/natex")
 TEX = Path("tex/latex/natex")
 MANIFEST = DOC / "files.txt"
+VERSION = DOC / "version.txt"
 FONT_MANIFEST = FONT / ".natex-fonts.json"
 PACKAGE_FILES = [DOC / n for n in ("README.md", "font-sources.toml", "OFL.txt", "LICENSE")]
 TEX_REQUIREMENTS = DOC / "texlive-requirements.txt"
@@ -33,10 +38,30 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def download(url, dest):
+def download(url, dest, label):
     request = Request(url, headers={"User-Agent": "natex"})
-    with urlopen(request, timeout=90) as source, dest.open("wb") as out:
-        shutil.copyfileobj(source, out)
+    with step(f"Downloading {label}") as progress:
+        try:
+            with urlopen(request, timeout=90) as source, dest.open("wb") as out:
+                length = source.headers.get("Content-Length", "")
+                total = int(length) if length.isdigit() else None
+                start = monotonic()
+                size = 0
+                while chunk := source.read(128 * 1024):
+                    out.write(chunk)
+                    size += len(chunk)
+                    progress.transfer(size, total, monotonic() - start)
+                if total is not None and size != total:
+                    raise ValueError(f"Incomplete download of {label}. Please retry.")
+                progress.result = f"Downloaded {label} ({size / 1e6:.1f} MB)"
+        except (URLError, HTTPException, TimeoutError, ConnectionError) as error:
+            raise ValueError(f"Unable to download {label}. Check your network connection and try again.\n"
+                             f"    {error}") from error
+
+
+def command_hint(action):
+    python = "py -3" if os.name == "nt" else "python3"
+    return f"{python} natex {action}"
 
 
 def verified(path, expected):
@@ -45,6 +70,8 @@ def verified(path, expected):
 
 
 def texmf_root(args):
+    if not args.texmfhome and not shutil.which("kpsewhich"):
+        raise ValueError("Cannot locate TEXMFHOME. Add kpsewhich to PATH or supply --texmfhome DIR.")
     root = args.texmfhome or Path(subprocess.check_output(
         ["kpsewhich", "-var-value=TEXMFHOME"], text=True).strip())
     return root.expanduser().resolve()
@@ -59,45 +86,147 @@ def package_files(manifest):
     return [TEX / name for name in names] + PACKAGE_FILES + [TEX_REQUIREMENTS, MANIFEST]
 
 
-def status(args):
-    lookup = shutil.which("kpsewhich")
-    if not lookup and not args.texmfhome:
-        raise ValueError("Cannot locate TEXMFHOME. Add kpsewhich to PATH or supply --texmfhome DIR.")
-    root = texmf_root(args)
-    print(f"Installation root: {root}")
-    manifest = root / MANIFEST
-    if manifest.is_file():
-        files = package_files(manifest.read_text())
-        missing = [file for file in files if not (root / file).is_file()]
-        missing.extend(file for file in WENKAI_FILES if not (root / file).is_file())
-        invalid = []
-        if (root / DOC / "font-sources.toml").is_file():
-            profile = font_profile(root)
-            invalid = [file for file in WENKAI_FILES if file not in missing
-                       and digest(root / file) != profile["files"][file.name]]
-        print("natex: incomplete" if missing or invalid else "natex: installed")
-        for file in invalid:
-            print(f"  Checksum mismatch: {file}")
-        for file in missing:
-            print(f"  Missing: {file}")
-    else:
-        print("natex: no installation manifest")
-    print(f"Classes and extensions: {root / TEX}")
-    print(f"Documentation: {root / DOC}")
-    for file in WENKAI_FILES:
-        print(f"{file.name}: {root / file if (root / file).is_file() else 'not installed here'}")
+def read_version(text):
+    match = re.fullmatch(r"natex (dev|v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?)", text.strip())
+    return match[1] if match else None
 
-    # Keep the real search path, even when inspecting a different installation.
+
+def installed_version(root):
+    path = root / VERSION
+    check_paths(root, [VERSION])
+    if (root / MANIFEST).is_file() and path.is_file():
+        return read_version(path.read_text(encoding="utf-8", errors="replace"))
+    return None
+
+
+def installed_files(root):
+    check_paths(root, [MANIFEST])
+    if not (root / MANIFEST).is_file():
+        return []
+    files = package_files((root / MANIFEST).read_text())
+    if installed_version(root):
+        files.append(VERSION)
+    return files
+
+
+def tex_year():
+    if shutil.which("xelatex"):
+        result = subprocess.run(["xelatex", "--version"], capture_output=True, text=True,
+                                errors="replace", check=True)
+        match = re.search(r"TeX Live (\d{4})", result.stdout)
+        if match:
+            return match[1]
+    return "Unknown"
+
+
+def components(files):
+    return tuple(DOT.join(f.stem for f in files if f.suffix == suffix)
+                 for suffix in (".cls", ".sty"))
+
+
+def font_label(file):
+    return "LXGW WenKai " + file.stem.split("-")[-1]
+
+
+def lookup_paths(files):
+    lookup = shutil.which("kpsewhich")
     if not lookup:
-        print("TeX lookup unavailable (kpsewhich not found)")
-        return
-    print("TeX lookup from the current directory:")
-    for file in [TEX / "narticle.cls", TEX / "nbeamer.cls", TEX / "ncv.cls", *WENKAI_FILES]:
-        result = subprocess.run([lookup, file.name], stdout=subprocess.PIPE, text=True)
+        return {}
+    found = {}
+    for file in files:
+        result = subprocess.run([lookup, file.name], capture_output=True, text=True)
         if result.returncode not in (0, 1):
             result.check_returncode()
         path = result.stdout.strip()
-        print(f"  {file.name}: {Path(path).resolve() if path else 'not found'}")
+        found[file] = Path(path).resolve() if path else None
+    return found
+
+
+def show_conflicts(root, found):
+    # One message per conflicting directory, even if a whole tree is shadowed.
+    conflicts = {}
+    for file, actual in found.items():
+        if actual != root / file:
+            key = (file.parent, actual.parent if actual else None)
+            conflicts.setdefault(key, []).append(file)
+    for (folder, other), files in conflicts.items():
+        single = len(files) == 1
+        label = files[0].name if single else f"{len(files)} files"
+        expected = root / (files[0] if single else folder)
+        actual = found[files[0]] if single else other
+        warning(f"TeX lookup differs for {label}")
+        print(f"    Expected    {location(expected)}")
+        print(f"    In use      {location(actual) if actual else 'Not found'}")
+
+
+def status(args):
+    root = texmf_root(args)
+    files = installed_files(root)
+    missing = []
+    invalid = []
+    font_version = ""
+    if files:
+        missing = [f for f in files + WENKAI_FILES if not (root / f).is_file()]
+        profile_path = DOC / "font-sources.toml"
+        if profile_path not in missing:
+            try:
+                profile = font_profile(root)
+            except (ValueError, KeyError, TypeError):
+                invalid.append(profile_path)
+            else:
+                if profile.get("version"):
+                    font_version = " v" + str(profile["version"])
+                invalid.extend(f for f in WENKAI_FILES if f not in missing
+                               and digest(root / f) != profile["files"][f.name])
+    if not files:
+        state = paint("Not installed", 33)
+    elif missing or invalid:
+        state = paint(f"{WARN} Incomplete", 33)
+    else:
+        state = paint(f"{OK} Installed", 32)
+    version = (installed_version(root) or "Unknown") if files else None
+    print(f"\n  {title(version)}    {state}\n")
+    print(f"  TeX Live      {tex_year()}")
+    print(f"  TEXMFHOME     {location(root)}")
+    if not files:
+        print(f"\n  Run '{command_hint('install')}' to install natex.")
+        if not args.verbose:
+            return
+    elif missing or invalid:
+        for folder, label in ((TEX, "Templates & Extensions"), (FONT, "Fonts"), (DOC, "Documentation")):
+            problems = [f for f in missing + invalid if f.parent == folder]
+            print(f"\n  {paint(WARN, 33) if problems else paint(OK, 32)} {label}")
+            for f in problems:
+                reason = "Missing" if f in missing else "Invalid"
+                print(f"    {reason}  {font_label(f) if folder == FONT else f.name}")
+        print(f"\n  Run '{command_hint('install')}' to repair the installation.")
+    else:
+        classes, extensions = components(files)
+        print("\n  " + paint("Templates & Extensions", 1))
+        print(f"    {classes}")
+        if extensions:
+            print(f"    {extensions}")
+        print(f"    {location(root / TEX)}")
+        print("\n  " + paint("Fonts", 1))
+        print(f"    LXGW WenKai{font_version}{DOT}Light{DOT}Medium")
+        print(f"    {location(root / FONT)}")
+        print("\n  " + paint("Documentation", 1))
+        print(f"    {location(root / DOC)}")
+    lookups = [f for f in files if f.parent == TEX] or [TEX / f"{name}.cls" for name in
+                                                       ("narticle", "nbeamer", "ncv")]
+    found = lookup_paths(lookups + WENKAI_FILES)
+    if not found:
+        warning("TeX lookup unavailable (kpsewhich not found)")
+    if files:
+        show_conflicts(root, {f: path for f, path in found.items() if f not in missing})
+    if args.verbose:
+        if files:
+            print("\n  Installation files")
+            for file in files + WENKAI_FILES:
+                print(f"    {root / file}")
+        print("\n  TeX lookup from the current directory")
+        for file, path in found.items():
+            print(f"    {file.name}   {path or 'Not found'}")
 
 
 def check_paths(root, files):
@@ -130,30 +259,37 @@ def managed_fonts(root):
 def uninstall(args):
     root = texmf_root(args)
     if not root.exists():
-        print(f"No installation in {root}")
+        print("  natex is not installed.")
         return
     lock = root / ".natex-install.lock"
     lock.mkdir()
     try:
-        files = [FONT / name for name in managed_fonts(root)]
+        files = installed_files(root)
+        fonts = [FONT / name for name in managed_fonts(root)]
         if (root / FONT_MANIFEST).exists():
-            files.append(FONT_MANIFEST)
-        if (root / MANIFEST).is_file():
-            check_paths(root, [MANIFEST])
-            files.extend(package_files((root / MANIFEST).read_text()))
-        check_paths(root, files)
-        directories = {file.parent for file in files}
-        for file in files:
-            (root / file).unlink(missing_ok=True)
-        for directory in directories:
-            try:
-                (root / directory).rmdir()
-            except OSError as error:
-                if error.errno not in (errno.ENOENT, errno.ENOTEMPTY, errno.EEXIST):
-                    raise
+            fonts.append(FONT_MANIFEST)
+        if not files and not fonts:
+            print("  natex is not installed.")
+            return
+        version = installed_version(root) or "Unknown"
+        print(f"\n  {title(version)}\n")
+        check_paths(root, files + fonts)
+        for folder, label in ((TEX, "templates and extensions"), (FONT, "managed fonts"),
+                              (DOC, "documentation")):
+            items = [file for file in files + fonts if file.parent == folder]
+            if not items:
+                continue
+            with step(f"Removing {label}"):
+                for file in items:
+                    (root / file).unlink(missing_ok=True)
+                try:
+                    (root / folder).rmdir()
+                except OSError as error:
+                    if error.errno not in (errno.ENOENT, errno.ENOTEMPTY, errno.EEXIST):
+                        raise
     finally:
         lock.rmdir()
-    print(f"Removed natex from {root}")
+    success(f"natex {version} uninstalled successfully")
 
 
 def install_tex_dependencies(manifest, install_missing):
@@ -172,29 +308,36 @@ def install_tex_dependencies(manifest, install_missing):
 
     missing = missing_packages()
     if missing and install_missing:
-        subprocess.run(["tlmgr", "install", *missing], check=True)
+        result = subprocess.run(["tlmgr", "install", *missing], stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, errors="replace")
+        if result.returncode:
+            raise ValueError("Could not install TeX Live dependencies.\n" + result.stdout[-1500:])
         missing = missing_packages()
     if missing:
         raise ValueError("Missing TeX Live packages: " + ", ".join(missing))
 
 
-def publish(root, stage, work, files, obsolete=()):
+def publish(root, stage, work, files, obsolete=(), verify=None):
     replaced = []
     try:
-        for file in [*files, *obsolete]:
-            dest = root / file
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            backup = None
-            if dest.exists():
-                backup = work / "previous" / file
-                backup.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(dest, backup)
-            if file in obsolete:
-                dest.unlink(missing_ok=True)
-            else:
-                os.replace(stage / file, dest)
-            replaced.append((dest, backup))
-    except OSError:
+        with step("Installing templates and extensions"):
+            for file in [*files, *obsolete]:
+                dest = root / file
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                backup = None
+                if dest.exists():
+                    backup = work / "previous" / file
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(dest, backup)
+                if file in obsolete:
+                    dest.unlink(missing_ok=True)
+                else:
+                    os.replace(stage / file, dest)
+                replaced.append((dest, backup))
+        if verify:
+            with step("Verifying installation"):
+                verify()
+    except (OSError, ValueError):
         for dest, backup in reversed(replaced):
             if backup is None:
                 dest.unlink(missing_ok=True)
@@ -226,12 +369,16 @@ def prepare_fonts(root, stage):
                 raise ValueError(f"Refusing to overwrite unmanaged font: {file}")
         target = stage / file
         target.parent.mkdir(parents=True, exist_ok=True)
-        print(f"Downloading font {name}...", flush=True)
-        download(profile["base_url"] + name, target)
-        verified(target, expected)
+        try:
+            download(profile["base_url"] + name, target, font_label(file))
+            verified(target, expected)
+        except ValueError as error:
+            raise ValueError(f"{error}\n    No natex installation files were changed.") from error
         files.append(file)
         owned[name] = expected
-    if files:
+    if not files:
+        print(f"  {paint(OK, 32)} Fonts already installed", flush=True)
+    else:
         (stage / FONT_MANIFEST).write_text(json.dumps(owned, sort_keys=True), encoding="utf-8")
         files.append(FONT_MANIFEST)
     return files
@@ -246,20 +393,24 @@ def install_target(args):
         else:
             if not args.repo:
                 raise ValueError("Supply --repo OWNER/REPOSITORY or --from-dir DIST")
-            print("Downloading natex installer...", flush=True)
             archive = work / "natex"
             if shutil.which("gh") and subprocess.run(
                 ["gh", "auth", "status", "--active"], capture_output=True
             ).returncode == 0:
-                subprocess.run(["gh", "release", "download", *([args.version] if args.version else []),
-                                "--repo", args.repo, "--pattern", "natex", "--dir", str(work)], check=True)
+                with step("Downloading natex installer"):
+                    subprocess.run(["gh", "release", "download", *([args.version] if args.version else []),
+                                    "--repo", args.repo, "--pattern", "natex", "--dir", str(work)], check=True)
             else:
                 release = "download/" + quote(args.version, safe="") if args.version else "latest/download"
-                download(f"https://github.com/{args.repo}/releases/{release}/natex", archive)
-        with ZipFile(archive) as bundle:
+                download(f"https://github.com/{args.repo}/releases/{release}/natex", archive, "natex installer")
+        label = "Checking update package" if args.command == "update" else "Checking package"
+        with step(label), ZipFile(archive) as bundle:
             if "install-api" not in bundle.namelist() or bundle.read("install-api") != b"1":
                 raise ValueError("Incompatible installer. Download the target release and run install directly.")
+            supports_update = VERSION.as_posix() in bundle.namelist()
         command = [sys.executable, "-I", archive, "install"]
+        if args.command == "update" and supports_update:
+            command.append("--updating")
         if args.texmfhome:
             command.extend(["--texmfhome", args.texmfhome])
         if not args.with_deps:
@@ -267,24 +418,31 @@ def install_target(args):
         return subprocess.run(command).returncode
 
 
-def install(args):
-    if not all(shutil.which(tool) for tool in ("kpsewhich", "xelatex")):
-        raise ValueError("Installation failed: install TeX Live and add its bin directory to PATH first.")
-    if "TeX Live 2026" not in subprocess.check_output(["xelatex", "--version"], text=True, errors="replace"):
-        raise ValueError("TeX Live 2026 is required.")
+def install(args, version):
     root = texmf_root(args)
-    legacy = root / "tex/latex/nbeamer/nbeamer.cls"
-    if legacy.exists():
-        raise ValueError(f"Found {legacy}. Uninstall the standalone nbeamer package first.")
-    root.mkdir(parents=True, exist_ok=True)
+    previous = installed_version(root) if args.updating else None
+    if args.updating and (root / MANIFEST).is_file():
+        previous = previous or "Unknown"
+    heading = title(version)
+    if previous and previous != version:
+        heading = title(previous) + " -> " + paint(version, 36)
+    print(f"\n  {heading}\n", flush=True)
+    with step("Checking environment") as progress:
+        if not all(shutil.which(tool) for tool in ("kpsewhich", "xelatex")):
+            raise ValueError("Install TeX Live and add its bin directory to PATH first.")
+        if tex_year() != "2026":
+            raise ValueError("TeX Live 2026 is required.")
+        legacy = root / "tex/latex/nbeamer/nbeamer.cls"
+        if legacy.exists():
+            raise ValueError(f"Found {legacy}. Uninstall the standalone nbeamer package first.")
+        root.mkdir(parents=True, exist_ok=True)
+        progress.result = "Environment ready (TeX Live 2026)"
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         work = Path(tmp)
-        archive = Path(sys.argv[0]).resolve()
-        print("Preparing template files...", flush=True)
         stage = work / "stage"
-        with ZipFile(archive) as bundle:
+        with step("Preparing templates"), ZipFile(sys.argv[0]) as bundle:
             manifest = bundle.read("payload/files.txt")
-            files = package_files(manifest.decode())
+            files = package_files(manifest.decode()) + [VERSION]
             for file in files:
                 target = stage / file
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -292,39 +450,70 @@ def install(args):
         lock = root / ".natex-install.lock"
         lock.mkdir()
         try:
-            check_paths(root, [MANIFEST])
-            previous = root / MANIFEST
-            owned = set(package_files(previous.read_text())) if previous.is_file() else set()
+            owned = set(installed_files(root))
             check_paths(root, owned.union(files))
             for file in files:
                 if file not in owned and (root / file).exists():
                     raise ValueError(f"Refusing to overwrite unmanaged file: {file}")
-            print("Checking TeX Live dependencies...", flush=True)
-            install_tex_dependencies(stage / TEX_REQUIREMENTS, args.with_deps)
-            if not shutil.which("latexmk"):
-                raise ValueError("Missing latexmk executable")
+            with step("Checking dependencies"):
+                install_tex_dependencies(stage / TEX_REQUIREMENTS, args.with_deps)
+                if not shutil.which("latexmk"):
+                    raise ValueError("Missing latexmk executable")
             font_files = prepare_fonts(root, stage)
-            print("Installing template and extensions...", flush=True)
-            publish(root, stage, work, files + font_files, owned.difference(files))
+            expected = {file: digest(stage / file) for file in files}
+            if (previous == version and version != "dev" and not font_files and
+                    owned == set(files) and all((root / f).is_file() and digest(root / f) == value
+                                                for f, value in expected.items())):
+                success(f"natex {version} is already up to date.")
+                return
+
+            def verify():
+                for file, value in expected.items():
+                    verified(root / file, value)
+                for name, value in font_profile(root)["files"].items():
+                    verified(root / FONT / name, value)
+
+            publish(root, stage, work, files + font_files, owned.difference(files), verify)
         finally:
             lock.rmdir()
-    print(f"Installed natex in {root}\nClasses and extensions: {root / TEX}\nDocumentation: {root / DOC}")
-    print(f"WenKai fonts: {root / FONT}")
+    if previous:
+        success("natex updated successfully")
+        print(f"\n    Previous      {previous}\n    Current       {version}")
+    else:
+        success(f"natex {version} installed successfully")
+        classes, extensions = components(files)
+        print(f"\n    Templates     {classes}")
+        if extensions:
+            print(f"    Extensions    {extensions}")
+        print(f"    Fonts         LXGW WenKai Light{DOT}Medium")
+    print(f"\n    Location      {location(root)}")
+    print(f"\n  Run '{command_hint('status')}' for details.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    try:
+        with ZipFile(sys.argv[0]) as bundle:
+            version = read_version(bundle.read(VERSION.as_posix()).decode())
+    except (BadZipFile, KeyError, UnicodeError):
+        parser.error("Invalid installer. Download natex again.")
+    if not version:
+        parser.error("Invalid installer version")
+    parser.add_argument("--version", action="version", version=f"natex {version}")
     actions = parser.add_subparsers(dest="command", required=True)
     for name in ("install", "update"):
         action = actions.add_parser(name)
         action.add_argument("--no-deps", dest="with_deps", action="store_false",
                             help="Check TeX packages without installing missing dependencies")
         action.add_argument("--repo", default=DEFAULT_REPO, help="Trusted GitHub repository providing the installer to run")
+        if name == "install":
+            action.add_argument("--updating", action="store_true", help=argparse.SUPPRESS)
         source = action.add_mutually_exclusive_group()
         source.add_argument("--version", help="GitHub release tag (default: latest)")
         source.add_argument("--from-dir", type=Path, help="Trusted local directory containing the installer to run")
         action.add_argument("--texmfhome", type=Path)
     info = actions.add_parser("status", help="Show installation paths and TeX file lookup results")
+    info.add_argument("--verbose", action="store_true", help="Include individual files and TeX lookup paths")
     info.add_argument("--texmfhome", type=Path, help="Inspect a custom installation directory")
     removal = actions.add_parser("uninstall")
     removal.add_argument("--texmfhome", type=Path)
@@ -337,9 +526,12 @@ def main():
         elif args.from_dir or args.command == "update" or args.version or args.repo != DEFAULT_REPO:
             sys.exit(install_target(args))
         else:
-            install(args)
+            install(args, version)
     except (OSError, HTTPException, ValueError, KeyError, BadZipFile, subprocess.CalledProcessError) as error:
-        parser.exit(1, f"natex: {error}\n")
+        action = "update" if getattr(args, "updating", False) else args.command
+        failure({"install": "Installation failed", "update": "Update failed",
+                 "uninstall": "Uninstall failed", "status": "Status check failed"}[action])
+        parser.exit(1, f"    {error}\n")
 
 
 if __name__ == "__main__":
