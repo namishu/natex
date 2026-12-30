@@ -7,8 +7,6 @@
   <a href="https://github.com/namishu/natex/releases/latest"><img src="https://img.shields.io/github/v/release/namishu/natex?label=Version&amp;color=E05D44&amp;style=flat" alt="最新正式版本"></a>
 </p>
 
-<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
-
 ## 模板
 
 | 名称 | 简介 | 示例 |
@@ -120,5 +118,3 @@ py -3 natex install
 | 查看文件清单和 TeX 实际加载路径 | `python3 natex status --verbose` |
 | 更新 | `python3 natex update` |
 | 卸载 | `python3 natex uninstall` |
-
-旧版安装记录中没有版本号时，`status` 会显示 `Unknown`。用新版安装器运行 `install` 即可安装并记录新版本。
