@@ -47,15 +47,15 @@ def build_docs(names, jobs):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="./dev", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("test", help="Run all regressions or a single suite")
     docs = commands.add_parser("docs", help="Build and check the manuals and design document")
     docs.add_argument("name", nargs="?", choices=DOCUMENTS, help="Build only this document")
     docs.add_argument("-j", "--jobs", type=int, default=3,
                       help="Maximum concurrent document builds (default: 3)")
-    bounds = commands.add_parser("check", help="Fail if PDF body content overflows")
-    bounds.add_argument("pdf", type=Path)
+    bounds = commands.add_parser("check", help="Check one PDF or all published manuals for overflow")
+    bounds.add_argument("pdf", type=Path, nargs="?")
     package = commands.add_parser("package", help="Build local release assets in .build/dist")
     package.add_argument("--repo", default="", help="GitHub owner/repo embedded in the installer")
     if sys.argv[1:2] == ["test"]:
@@ -66,7 +66,11 @@ def main():
     if args.command == "package":
         subprocess.run([sys.executable, TOOLS / "installer/build.py", "--repo", args.repo], cwd=ROOT, check=True)
     elif args.command == "check":
-        check(args.pdf)
+        if args.pdf:
+            check(args.pdf)
+        else:
+            for name in DOCUMENTS:
+                check(ROOT / "docs" / name / f"{name}.pdf")
     else:
         if args.jobs < 1:
             parser.error("--jobs must be positive")
